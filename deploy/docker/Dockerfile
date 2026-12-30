@@ -7,6 +7,7 @@ RUN dotnet publish src/Tools/Building8.ReferenceData.Cli -c Release --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
+COPY DISCLAIMER.md ./
 USER app
 ENV DOTNET_EnableDiagnostics=0
 

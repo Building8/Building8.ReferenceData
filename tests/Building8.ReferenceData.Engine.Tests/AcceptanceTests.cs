@@ -29,6 +29,54 @@ public sealed class AcceptanceTests : IDisposable
     private static Catalogue Local(string path) => new(path, new SqliteIndex(), [new OpenDepreciationDataset(true), new BranchDataset()]);
     public void Dispose() => Directory.Delete(root, true);
 
+    private sealed class TestClock(DateTimeOffset start) : TimeProvider
+    {
+        public DateTimeOffset Now { get; set; } = start;
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    // Exercise the production freshness guard with invented data, never a live publication.
+    private sealed class DatedDirectory : IReferenceDataset
+    {
+        private readonly BranchDataset sample = new();
+        public DatasetDefinition Definition => sample.Definition with { Synthetic = false, TimeZone = "Australia/Sydney" };
+        public ParseResult Parse(SourceEdition edition, byte[] bytes, CancellationToken cancellationToken = default) =>
+            sample.Parse(edition, bytes, cancellationToken);
+        public IReadOnlyDictionary<string, string?> Project(DataRecord record) => sample.Project(record);
+        public IEnumerable<Facet> Facets(DataRecord record) => sample.Facets(record);
+        public string SearchText(DataRecord record) => sample.SearchText(record);
+    }
+
+    [Fact]
+    public void StricterPolicyUsesDatasetMidnightAndPreservesPinnedReads()
+    {
+        var clock = new TestClock(new(2025, 1, 1, 12, 59, 0, TimeSpan.Zero));
+        var catalogue = new Catalogue(root, new SqliteIndex(), [new DatedDirectory()], clock);
+        var release = catalogue.Stage(Branch, new("D1", new(2024, 1, 1), "directory.csv", "csv"),
+            "branchCode,name,weeklyHours\n0010,Acacia,35"u8.ToArray(), "Test only", clock.Now).ReleaseId!;
+        catalogue.Promote(release);
+        var strict = new Queries(catalogue, new QueryPolicy(maximumVerificationAgeDays: 0));
+        var normal = new Queries(catalogue);
+        strict.SearchRecords(Branch, new());
+        clock.Now = clock.Now.AddMinutes(1);
+        Assert.Equal(422, Assert.Throws<QueryException>(() => strict.SearchRecords(Branch, new())).Status);
+        var pinned = Wire.Element(strict.SearchRecords(Branch, new(Release: release)));
+        Assert.True(pinned.GetProperty("coverage")[0].GetProperty("stale").GetBoolean());
+        strict.SearchRecords(Branch, new(AsOf: "2025-01-02"));
+        clock.Now = clock.Now.AddDays(29);
+        normal.SearchRecords(Branch, new());
+        clock.Now = clock.Now.AddDays(1);
+        Assert.Equal(422, Assert.Throws<QueryException>(() => normal.SearchRecords(Branch, new())).Status);
+    }
+
+    [Theory]
+    [InlineData(-1, 1)]
+    [InlineData(31, 1)]
+    [InlineData(30, 0)]
+    [InlineData(0, 121)]
+    public void ReadPolicyRejectsUnsafeLimits(int age, int wait) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new QueryPolicy(age, wait));
+
     /// <summary>Exercises the Windows directory lock caused by a reader without delete sharing.</summary>
     [Fact]
     public void RenameSucceedsAfterAReaderReleasesTheStagedFile()
@@ -156,6 +204,64 @@ public sealed class AcceptanceTests : IDisposable
     }
 
     private static int Numerator(DataRecord r) => r.Data.GetProperty("lifeYears").GetProperty("numerator").GetInt32();
+
+    [Fact]
+    public void RetrievalAndAttributionRemainPinnedAcrossVerificationAndComparisonPages()
+    {
+        var source = new SourceEdition("first", new(2024, 1, 1), "demo.csv", "csv");
+        var bytes = File.ReadAllBytes(Path.Combine(Fixtures, "fixtures/branches/BR-1.csv"));
+        var retrieved = new DateTimeOffset(2024, 1, 2, 10, 30, 0, TimeSpan.FromHours(11));
+        var id = store.Stage(Branch, source, bytes, "Original attribution", retrieved).ReleaseId!;
+        store.Promote(id);
+        Approve(1, 1);
+        store.Reverify(id, source, bytes);
+        var verified = store.Read().Catalogue.Releases.Single(r => r.ReleaseId == id).VerifiedAt;
+
+        void CheckSource(JsonElement result)
+        {
+            Assert.Equal(id, result.GetProperty("releaseId").GetString());
+            Assert.Equal("Original attribution", result.GetProperty("attribution").GetString());
+            Assert.Equal(retrieved, result.GetProperty("retrievedAt").GetDateTimeOffset());
+            Assert.Equal(verified, result.GetProperty("verifiedAt").GetDateTimeOffset());
+        }
+
+        var empty = Wire.Element(queries.SearchRecords(Branch, new("No match", AsOf: "2024-02-01")));
+        Assert.Empty(empty.GetProperty("records").EnumerateArray());
+        CheckSource(empty);
+        Assert.Contains("without warranty", empty.GetProperty("disclaimer").GetString());
+        var single = Wire.Element(queries.GetRecord(Branch, "0012", id));
+        CheckSource(single);
+        var history = Wire.Element(queries.GetRecordHistory(Branch, "0012"));
+        CheckSource(Assert.Single(history.GetProperty("sources").EnumerateArray()));
+        Assert.Equal(2, history.GetProperty("coverage").GetArrayLength());
+
+        string? cursor = null;
+        do
+        {
+            var page = Wire.Element(queries.CompareReleases(Branch, "first", "BR-2", limit: 1, cursor: cursor));
+            var sources = page.GetProperty("sources").EnumerateArray().ToArray();
+            Assert.Equal(2, sources.Length);
+            CheckSource(Assert.Single(sources, s => s.GetProperty("releaseId").GetString() == id));
+            Assert.Contains(sources, s => s.GetProperty("attribution").GetString() == "Synthetic");
+            cursor = page.GetProperty("nextCursor").GetString();
+        } while (cursor != null);
+    }
+
+    [Fact]
+    public void AChangedManifestCannotSupplyUnapprovedAttributionToIndexedResults()
+    {
+        Approve(1, 0);
+        var id = store.Read().Catalogue.Releases.Single().ReleaseId;
+        var dir = store.Release(id);
+        var manifest = store.Validate(id);
+        // Record reads need only the verified index and manifest, even after the first read.
+        File.Delete(Path.Combine(dir, "records.ndjson"));
+        Assert.Equal("Synthetic", Wire.Element(queries.GetRecord(Branch, "0010")).GetProperty("attribution").GetString());
+        Files.Write(Path.Combine(dir, "manifest.json"), manifest with { Attribution = "Tampered" });
+        Assert.Equal(503, Assert.Throws<QueryException>(() => queries.GetRecord(Branch, "0010")).Status);
+        Assert.Equal(503, Assert.Throws<QueryException>(() => queries.SearchRecords(Branch, new())).Status);
+        Assert.Equal(503, Assert.Throws<QueryException>(() => queries.GetRecordHistory(Branch, "0010")).Status);
+    }
 
     [Fact]
     public void SourceAliasCannotShadowAnEarlierReleaseDigest()

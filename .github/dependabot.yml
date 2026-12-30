@@ -1,0 +1,33 @@
+version: 2
+updates:
+  # Wait a week for routine releases. GitHub security fixes remain eligible immediately.
+  # Keep the central package versions and project lock files together.
+  - package-ecosystem: nuget
+    directory: /
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: weekly
+    groups:
+      nuget-compatible:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: weekly
+    groups:
+      action-pins:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /deploy/docker
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: weekly
+    groups:
+      dotnet-images:
+        patterns: ["mcr.microsoft.com/dotnet/*"]

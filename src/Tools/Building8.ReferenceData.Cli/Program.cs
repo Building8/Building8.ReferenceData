@@ -11,10 +11,12 @@ Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 var token = stop.Token;
 if (args.Length == 0 || args[0] is "help" or "--help")
 {
-    Console.WriteLine("""
+    Console.WriteLine($"""
         Building8.ReferenceData
           Run from the solution root. Add --root DIR to override the catalogue directory.
-          Production defaults to artifacts/local. Add --sample for synthetic data in artifacts/demo.
+          Production uses REFERENCE_ROOT (default {Composition.ProductionRoot}).
+          Demo and --sample use REFERENCE_DEMO_ROOT (default {Composition.SampleRoot}).
+          REFERENCE_MAX_AGE_DAYS can tighten verification. REFERENCE_COMPARISON_WAIT_SECONDS limits queue time.
 
         Try these commands in order, with the CLI executable or DLL before each line
           demo                                 Build and promote the complete sample sequence
@@ -72,12 +74,12 @@ try
     string? Get(string key) => options.GetValueOrDefault(key);
     string Need(string key) => Get(key) ?? throw new ArgumentException($"Missing --{key}.");
     var sample = command == "demo" || Get("sample") != null;
-    var root = Path.GetFullPath(Get("root") ?? (sample ? "artifacts/demo" : "artifacts/local"));
+    var root = Composition.ResolveRoot(Get("root"), sample, Environment.GetEnvironmentVariable);
     var store = Composition.Open(root, sample);
-    var queries = new Queries(store);
-    var dataset = Get("dataset") ?? (sample ? "sample.effective-life" : "au.ato.effective-life");
+    var queries = new Queries(store, Composition.ReadPolicy(Environment.GetEnvironmentVariable));
+    var dataset = Get("dataset") ?? (sample ? OpenDepreciationDataset.SampleId : OpenDepreciationDataset.ProductionId);
     var search = new SearchQuery(Get("q"), Get("type"), Get("release"), Get("asOf"), filters,
-        int.Parse(Get("limit") ?? "50"), Get("cursor"));
+        Get("limit") is { } limit ? int.Parse(limit) : PageSize.Default, Get("cursor"));
     var full = Get("full") != null;
     var allowed = command switch
     {
@@ -132,12 +134,14 @@ try
         "compare" when Get("out") != null => Diff(),
         "compare" => queries.CompareReleases(dataset, Need("from"), Need("to"), full, search.Limit, search.Cursor, token),
         "export" => Export(),
-        "blob-upload" when !sample => new { etag = await new BlobCatalogue(Need("container")).Upload(store, Need("etag"), token) },
-        "blob-refresh" when !sample => new { revision = await new BlobCatalogue(Need("container")).Refresh(store, null, token) },
+        "blob-upload" when !sample => new { etag = await Blob().Upload(store, Need("etag"), token) },
+        "blob-refresh" when !sample => new { revision = await Blob().Refresh(store, null, token) },
         _ => throw new ArgumentException("Unsupported command or mode. See --help.")
     };
     Console.WriteLine(JsonSerializer.Serialize(result, Wire.Json));
     return result is StageResult { Quality.Accepted: false } ? 2 : 0;
+
+    BlobCatalogue Blob() => new(Need("container"), Environment.GetEnvironmentVariable("BlobIdentityClientId"));
 
     object Demo()
     {
@@ -289,16 +293,26 @@ try
     object Diff()
     {
         var comparison = queries.Compare(store.Read(), dataset, Need("from"), Need("to"), full, token);
+        var sources = new[] { comparison.From, comparison.To }.Distinct().Select(store.Validate).ToArray();
+        var disclaimer = store.Adapter(dataset).Disclaimer;
         var dir = Output();
+        WriteNotice(dir, sources, disclaimer);
         Save(dir, "comparison.json", comparison);
         Save(dir, "increment.json", comparison.Increment());
-        return new { dir, comparison.From, comparison.To, comparison.Counts };
+        return new { dir, comparison.From, comparison.To, comparison.Counts, disclaimer,
+            sources = sources.Select(m => new { m.ReleaseId, m.Attribution, m.RetrievedAt }) };
+    }
+
+    static void WriteNotice(string directory, Manifest[] sources, string disclaimer)
+    {
+        var notices = sources.Select(m => $"{m.Descriptor.Source.SourceId} ({m.ReleaseId})\n{m.Attribution}");
+        File.WriteAllText(Path.Combine(directory, "NOTICE.txt"), string.Join("\n\n", notices) + "\n\n" + disclaimer + "\n");
     }
 
     object Export()
     {
         var rows = new List<DataRecord>();
-        var page = search with { Limit = 100 };
+        var page = search with { Limit = PageSize.Maximum };
         JsonElement response;
         do
         {
@@ -316,8 +330,10 @@ try
             foreach (var safe in new[] { false, true })
                 FlatExport.Csv(Path.Combine(dir, type.FileStem + (safe ? ".excel.csv" : ".csv")), release,
                     manifest.Descriptor.Source, adapter, type, rows, safe);
-        Save(dir, "selection.json", new { release, search, manifest.Attribution, count = rows.Count });
-        return new { dir, release, count = rows.Count };
+        WriteNotice(dir, [manifest], adapter.Disclaimer);
+        Save(dir, "selection.json", new { release, search, manifest.Attribution, manifest.RetrievedAt,
+            verifiedAt = response.GetProperty("verifiedAt"), adapter.Disclaimer, count = rows.Count });
+        return new { dir, release, count = rows.Count, manifest.Attribution, manifest.RetrievedAt, adapter.Disclaimer };
     }
 
     static void Save<T>(string dir, string name, T value)

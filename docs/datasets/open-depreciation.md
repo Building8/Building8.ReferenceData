@@ -22,7 +22,7 @@ The [record envelope](../../schemas/record.schema.json) identifies a dataset, re
 | `industry` | Table A heading and one or more inclusive `codeRanges`. Range endpoints are strings. A single code has identical endpoints. Table B uses null. |
 | `path` | Ordered parent group labels, excluding the leaf. The flat `parentPath` joins these with ` > `. |
 | `lifeYears` | Reduced positive `numerator` and `denominator`. In the flat view, `yearsNumerator` and `yearsDenominator` are exact. `years` rounds to at most six decimal places for display. |
-| `markers` | `*` means reviewed and `#` indicates a capped life is available. Both may occur. `reviewed` and `cappedLifeAvailable` are 0 or 1 in flat exports. No cap is applied. |
+| `markers` | `*` means reviewed and `#` indicates a capped life is available. Both may occur. `reviewed` and `cappedLifeAvailable` are 0 or 1 in flat exports. No cap is applied. The historical `+` for fodder storage is preserved in `evidence[].raw.markers`. See [what the markers mean](marker-review.md). |
 | `sourceDate` | Heading meaning in `kind` and ISO date or null in `value`. These become `dateKind` and `dateValue`. Neither sets the source coverage. |
 | `targetText` | Referral wording for `crossReference`. A search can return multiple possible targets. No link is assumed. |
 
@@ -147,7 +147,7 @@ These are selected evidence checks. To reconstruct a full edition, verify every 
 
 ## Source notice
 
-The 2001–04 snapshots also derive from the [ATO Legal Database](https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20001221000001), © Commonwealth of Australia. Verify the ATO's reuse terms before redistributing original or derived material. The software licence covers the code. The Register terms below concern Register material.
+The 2001–04 snapshots also derive from the [ATO Legal Database](https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20001221000001), © Commonwealth of Australia. The [ATO copyright notice](https://www.ato.gov.au/about-ato/using-our-website) generally permits adaptation and distribution without implying ATO or Commonwealth endorsement. Check the [Legal Database exceptions](https://www.ato.gov.au/law/view?fid=helpabout), particularly before sale. See [source-specific terms](redistribution.md) and the [data disclaimer](../../DISCLAIMER.md). The software licence covers the code. The Register terms below concern Register material.
 
 Based on content from the Federal Register of Legislation at 30 December 2026. For the latest information on Australian Government legislation please go to https://www.legislation.gov.au.
 

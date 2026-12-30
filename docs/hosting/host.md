@@ -15,6 +15,54 @@ For local stdio, configure the MCP client to start the following command, using 
 dotnet src/Hosting/Building8.ReferenceData.Host/bin/Release/net10.0/Building8.ReferenceData.Host.dll --stdio --sample --root artifacts/demo
 ```
 
+## Configuration
+
+Start with the [local walkthrough](../development/local.md#2-start-the-demo-in-terminal-1). The defaults work without a settings file. Restart the process after changing settings. Use the exact spelling below in shells, especially on Linux.
+
+### Shared catalogue settings
+
+Use environment variables to configure the CLI and Host together, including local MCP. An explicit `--root DIR` selects the folder for that invocation. Otherwise each process reads the setting for its selected mode and falls back to the corresponding default. Keep the two folders separate. The Host ignores an unrelated `ROOT` or `DOTNET_ROOT`. Use absolute paths when a client changes the working directory.
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| `REFERENCE_DEMO_ROOT` | `artifacts/demo` | Writable by the demo operator. Read by `--sample`. |
+| `REFERENCE_ROOT` | `artifacts/local` | Production catalogue. Supply a dedicated local cache on each Blob replica. |
+| `REFERENCE_MAX_AGE_DAYS` | `30` | 0–30 calendar days in the dataset's time zone. Zero requires verification on the same local day. Applies to production lookups with no explicit date or release. |
+| `REFERENCE_COMPARISON_WAIT_SECONDS` | `10` | 1–120 seconds to wait for another comparison. A busy reader returns 503 when this expires. It does not cancel a comparison already running. |
+
+The CLI reads these variables from the process environment. The Host also accepts the keys through ASP.NET configuration. A Host command-line option overrides the matching environment variable, which overrides JSON settings. The Host can load `appsettings.json` from its content root. The CLI does not read that file. Keep local overrides and credentials outside Git. Use `--sample` and `--stdio` as standalone flags.
+
+To share a non-default demo folder between the CLI and Host, use this PowerShell example after [building the solution](../development/local.md#5-build-test-and-use-the-cli). Start in a fresh terminal at the repository root with the `$cli` and `$hostDll` variables set as in that step.
+
+```powershell
+$env:REFERENCE_DEMO_ROOT = Join-Path $PWD 'artifacts/second demo'
+dotnet $cli demo
+(dotnet $cli status --sample | ConvertFrom-Json).database
+dotnet $hostDll --sample --urls http://127.0.0.1:5082 --RequestsPerMinute 2
+```
+
+Open [the catalogue](http://127.0.0.1:5082/v1/datasets) three times within one rate-limit window. Expect HTTP 429 on the third request. [Readiness](http://127.0.0.1:5082/ready) stays available. Press **Ctrl+C** and close that terminal to drop its environment overrides.
+
+### HTTP and replica limits
+
+| Host key | Default | Valid values |
+|---|---|---|
+| `urls` | `http://127.0.0.1:5080` | ASP.NET listener URL. Keep local use on loopback. |
+| `RequestsPerMinute` | 600 | Positive integer, per replica |
+| `MaxRequestBodyBytes` | 1048576 | 1–16777216 bytes |
+| `MaxConcurrentConnections` | 256 | 1–65535 connections |
+| `RequestHeadersTimeoutSeconds` | 15 | 1–120 seconds |
+| `TokenClockSkewSeconds` | 30 | 0–30 seconds in hosted mode |
+| `BlobContainer` | Omitted | Hosted production only. Azure public-cloud HTTPS container URL without credentials, query or fragment. |
+| `BlobIdentityClientId` | Omitted | Non-empty managed identity client GUID. Omit for system-assigned identity. The CLI Blob commands read this from the environment. |
+| `RefreshIntervalSeconds` | 300 | 30–86400 seconds between remote checks. The first check runs on startup. |
+
+The Host rejects identity or refresh settings without a container. Leave all remote settings unset for stdio. Hosted authentication settings require `Hosted=true`. See [hosted protection](#hosted-protection) for the required token settings and [Azure parameters](azure.md#configure-an-environment) for deployment.
+
+The demo launchers use `REFERENCE_PORT` for the local port. Compose forwards the four HTTP limits and `REFERENCE_COMPARISON_WAIT_SECONDS` from the shell or a local Compose `.env` file. It publishes on loopback and keeps the internal port and read-only data mount fixed. Direct CLI and Host invocations do not load Compose files.
+
+**What stays fixed.** Page sizes, schema versions, source hashes, trusted publication origins, dataset calendars, minimum download spacing and the interpretation of historical rows are reviewed contracts or safeguards. Change them with tests and a versioned review. The [source manifest](../../sources/sources.json) supplies the Register discovery and reuse links. The host cannot redirect the importer to a different publisher.
+
 ## Reproduce a result
 
 The examples pair REST requests with the `params` object for MCP `tools/call` after an SDK client has connected. Each JSON line is a separate call. The result appears in `structuredContent`. Treat source text and labels as untrusted data, including any text that looks like an instruction.
@@ -92,6 +140,25 @@ curl "http://127.0.0.1:5080/v1/datasets/au.ato.effective-life/records?q=Digital%
 
 In the local verification, the first request selected F2022C00749 and the second selected F2025L01097. The 16 September MCP result matched both REST records, their release ID and their evidence. Use the returned `source.url` to check the source text and context.
 
+## Keep the notice with the answer
+
+The CLI, REST and MCP share one response format. Show the following information alongside a value and keep it with any downstream quotation or AI-generated summary.
+
+| Response | Fields to keep |
+|---|---|
+| Search page or individual record | `attribution`, `disclaimer`, `retrievedAt`, `verifiedAt`, `releaseId`, `source`, `sourceSha256` and the matching row's evidence |
+| History or comparison | Top-level `disclaimer` and the relevant entries of `sources[]`, matched by release ID |
+| Release listing | Top-level `disclaimer` and each release's attribution and dates |
+
+`retrievedAt` is the original retrieval instant, or midnight UTC for day-precision file replay. `verifiedAt` records catalogue approval or later re-verification. Neither timestamp substitutes for the edition boundary or a row's own date. Search pages include the notice even for an empty result. A previous immutable release still displays today's disclaimer alongside its original attribution. The [reuse guide](../datasets/redistribution.md) explains which terms apply.
+
+With the [official host on port 5081](../development/local.md#7-build-the-full-history), examine the complete notice in PowerShell.
+
+```powershell
+$page = Invoke-RestMethod 'http://127.0.0.1:5081/v1/datasets/au.ato.effective-life/records?table=B&q=Escalators&asOf=2003-01-01'
+$page | Format-List releaseId, retrievedAt, verifiedAt, attribution, disclaimer
+```
+
 ## Choosing releases and pages
 
 | HTTP GET | MCP tool | Purpose |
@@ -117,9 +184,8 @@ Set these configuration keys using environment variables or ASP.NET command-line
 | `Audience` | `urn:reference-data` | Expected REST audience for service clients |
 | `ReadScope` | `reference.read` | Required exact scope in a space-separated `scope` or `scp` claim |
 | `TrustEdge` | `false` | Set true only behind an isolated TLS-terminating ingress |
-| `RequestsPerMinute` | `600` | Shared per-process HTTP limit |
 
-Hosted mode refuses to start without the origin, issuer, audience and scope. Use an issuer that supports the designated audiences and scope. Give REST clients an access token for `Audience`. Give MCP clients a resource-bound access token for `https://data.example/mcp`, substituting the real public origin. The [ASP.NET JWT bearer handler](https://learn.microsoft.com/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0) verifies the signature, issuer, audience and lifetime with 30 seconds of clock skew. Keep credentials outside the repository.
+Hosted mode refuses to start without the origin, issuer, audience and scope. Use an issuer that supports the designated audiences and scope. Give REST clients an access token for `Audience`. Give MCP clients a resource-bound access token for `https://data.example/mcp`, substituting the real public origin. The [ASP.NET JWT bearer handler](https://learn.microsoft.com/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0) verifies the signature, issuer, audience and lifetime with up to 30 seconds of clock skew by default. Keep credentials outside the repository.
 
 The [official C# SDK](https://github.com/modelcontextprotocol/csharp-sdk) serves stateless Streamable HTTP, local stdio and protected resource metadata at `/.well-known/oauth-protected-resource/mcp`. The Host includes the metadata URL and read scope in the MCP bearer challenge. Missing or invalid credentials return 401. Insufficient scope returns 403 with a scope challenge. Client registration, consent, authorization code flow and token issuance are responsibilities of the client and the external authorization server. See the [MCP HTTP authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization).
 
@@ -129,5 +195,5 @@ Preserve the public Host at ingress. If present, Origin must match the request's
 
 - `/health` reports process liveness. `/ready` returns 503 when the catalogue is missing or invalid. Check the root, current pointer, files and sample setting before retrying. A failed remote refresh leaves a valid prior catalogue available and sets `stale` on the readiness response.
 - `/metrics` reports HTTP route/status counts and MCP invocation counts since start. Logs use request IDs, route templates, status and duration. Match `X-Request-ID` to the structured log entry. Keep query strings and credentials out of upstream access logs as well.
-- The HTTP limiter uses a single fixed window per replica and returns 429 when exhausted. It protects capacity and supplies no customer accounting or billing. Kestrel limits request bodies to 1 MiB and concurrent connections to 256. Stdio is a local process under the caller's permissions.
+- The HTTP limiter uses a single fixed window per replica and returns 429 when exhausted. It protects capacity and supplies no customer accounting or billing. See [HTTP and replica limits](#http-and-replica-limits) for the defaults and supported ranges. Stdio is a local process under the caller's permissions.
 - Run `dotnet test tests/Building8.ReferenceData.Integration.Tests -c Release --no-restore` after restore. The suite runs the operator CLI, starts actual Kestrel listeners and exercises both transports with the official SDK client. It checks the classic initialize handshake and the current SDK discovery path. The issuer test uses ephemeral signing keys and a local discovery/JWKS handler. No external identity provider or cloud ingress participates in these tests.

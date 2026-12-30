@@ -17,6 +17,12 @@ services:
         condition: service_completed_successfully
     command: ["--root", "/data", "--sample", "--urls", "http://0.0.0.0:8080"]
     ports: ["127.0.0.1:${REFERENCE_PORT:-5080}:8080"]
+    environment:
+      - RequestsPerMinute
+      - MaxRequestBodyBytes
+      - MaxConcurrentConnections
+      - RequestHeadersTimeoutSeconds
+      - REFERENCE_COMPARISON_WAIT_SECONDS
     read_only: true
     tmpfs: ["/tmp"]
     volumes: ["catalogue:/data:ro"]

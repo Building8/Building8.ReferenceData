@@ -57,6 +57,8 @@ public sealed class OfficialCatalogueTests
             Assert.Equal(edition.SourceId, coverage[i].GetProperty("sourceId").GetString());
             Assert.Equal(edition.From, coverage[i].GetProperty("from").Deserialize<DateOnly>());
             Assert.Equal(edition.ToExclusive, coverage[i].GetProperty("toExclusive").Deserialize<DateOnly?>());
+            var release = coverage[i].GetProperty("releaseId").GetString()!;
+            var manifest = await host.Get($"{Dataset}/releases/{release}/files/manifest.json");
             // The last edition is open. Exercise a second day without predicting an end.
             var last = edition.ToExclusive?.AddDays(-1) ?? edition.From.AddDays(1);
             foreach (var day in new[] { edition.From, last })
@@ -66,6 +68,9 @@ public sealed class OfficialCatalogueTests
                 Assert.Equal(dataset.GetProperty("revision").GetString(), page.GetProperty("revision").GetString());
                 Assert.Equal(coverage[i].GetProperty("releaseId").GetString(), page.GetProperty("releaseId").GetString());
                 Assert.Equal(edition.SourceId, page.GetProperty("source").GetProperty("sourceId").GetString());
+                Assert.Equal(manifest.GetProperty("attribution").GetString(), page.GetProperty("attribution").GetString());
+                Assert.Equal(manifest.GetProperty("retrievedAt").GetDateTimeOffset(), page.GetProperty("retrievedAt").GetDateTimeOffset());
+                Assert.Contains("without warranty", page.GetProperty("disclaimer").GetString(), StringComparison.OrdinalIgnoreCase);
                 var row = Assert.Single(page.GetProperty("records").EnumerateArray());
                 Assert.Equal(edition.SourceId, row.GetProperty("evidence")[0].GetProperty("sourceId").GetString());
             }

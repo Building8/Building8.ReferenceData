@@ -14,16 +14,18 @@ internal sealed class BlobCatalogue
     private readonly BlobContainerClient container;
     /// <summary>Connects to a public Azure container endpoint using the configured managed identity.</summary>
     /// <param name="uri">HTTPS container URI without an embedded credential, query or fragment.</param>
-    /// <exception cref="ArgumentException">The endpoint is outside the supported container URL format.</exception>
-    public BlobCatalogue(string uri)
+    /// <param name="clientId">Managed identity client GUID, or null for the system-assigned identity.</param>
+    /// <exception cref="ArgumentException">The endpoint or managed identity is invalid.</exception>
+    public BlobCatalogue(string uri, string? clientId)
     {
-        var endpoint = new Uri(uri);
-        if (endpoint.Scheme != "https" || !endpoint.Host.EndsWith(".blob.core.windows.net", StringComparison.OrdinalIgnoreCase)
+        if (!Uri.TryCreate(uri, UriKind.Absolute, out var endpoint) ||
+            endpoint.Scheme != "https" || !endpoint.Host.EndsWith(".blob.core.windows.net", StringComparison.OrdinalIgnoreCase)
             || !endpoint.IsDefaultPort || endpoint.UserInfo.Length != 0 || endpoint.Fragment.Length != 0
             || endpoint.Query.Length != 0 || endpoint.Segments.Length != 2)
             throw new ArgumentException("Expected an Azure blob container HTTPS URI without credentials.");
-        var identity = Environment.GetEnvironmentVariable("BlobIdentityClientId") is { Length: > 0 } client
-            ? ManagedIdentityId.FromUserAssignedClientId(client) : ManagedIdentityId.SystemAssigned;
+        if (clientId is not null && (!Guid.TryParseExact(clientId, "D", out var id) || id == Guid.Empty))
+            throw new ArgumentException("BlobIdentityClientId must be a non-empty client GUID. Omit it for system identity.");
+        var identity = clientId is null ? ManagedIdentityId.SystemAssigned : ManagedIdentityId.FromUserAssignedClientId(clientId);
         container = new BlobContainerClient(endpoint, new ManagedIdentityCredential(identity));
     }
 

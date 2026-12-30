@@ -132,6 +132,14 @@ public interface IReferenceDataset
     /// <summary>Gets the adapter's version, supported payloads and searchable fields.</summary>
     DatasetDefinition Definition { get; }
 
+    /// <summary>Gets the current data disclaimer to display alongside the approved source attribution.</summary>
+    /// <remarks>
+    /// Override this text for dataset-specific limitations. It applies to reads of existing releases
+    /// without changing their immutable manifests or the date on which the source was obtained.
+    /// </remarks>
+    string Disclaimer => "This snapshot may contain errors and may be out of date. Check the original source before relying on it. " +
+        "To the extent permitted by law, the data is provided as is, without warranty of accuracy, completeness, currency or fitness for a particular purpose.";
+
     /// <summary>Identifies the review decisions used for one edition without changing earlier releases.</summary>
     /// <param name="edition">Publication to be parsed.</param>
     /// <returns>An edition-specific digest, or the dataset default for adapters with shared review rules.</returns>

@@ -7,7 +7,7 @@ The [source map](datasets/historical-sources.md) now covers 32 periods from Janu
 - Preserve existing release IDs by scoping each new review to its edition. Raise a correction explicitly when changing an approved result.
 - Investigate the preceding schedule and every intervening revision before extending coverage earlier than 1 January 2001.
 - Independently reconstruct the early schedules solely from commencement clauses and insertions, omissions and substitutions. Compare that second reconstruction against the dated ATO tables and the January 2005 compilation.
-- Continue reviewing changed groupings, unexplained markers and independent reuse permissions. Preserve source evidence and keep uncovered dates visible.
+- Recheck changed groupings and publisher permissions before distributing each new source. The [historical marker review](datasets/marker-review.md) resolves the extra plus sign. Keep unfamiliar marks blocked pending evidence.
 
 ## Other priorities
 

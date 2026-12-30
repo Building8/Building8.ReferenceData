@@ -44,6 +44,7 @@ In an application, store an observation alongside the asset. The example hard-co
 | Table, industry code, parent path, label and markers | Distinguish equipment with the same name in different contexts. |
 | Numerator and denominator | Preserve thirds exactly. Round only for display. |
 | Source ID, URL, digest, row locator and source date with its kind | Let a reviewer trace the answer. A date printed on a row can precede this edition. |
+| Attribution, disclaimer, retrieval and verification dates | Keep the [source notice](../datasets/redistribution.md) beside any quoted value, including in a downstream report. |
 
 To reopen the first observation after the active catalogue changes, use its saved release. The [release history](../architecture/design.md#three-editions-two-values) explains the difference between an edition and an observed interval.
 

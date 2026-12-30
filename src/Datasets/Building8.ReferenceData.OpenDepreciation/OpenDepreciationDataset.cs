@@ -28,12 +28,20 @@ public static class OpenDepreciationRegistration
 /// </param>
 public sealed class OpenDepreciationDataset(bool sample = false) : IReferenceDataset
 {
+    /// <summary>Stable dataset identifier for the reviewed Australian schedules.</summary>
+    public const string ProductionId = "au.ato.effective-life";
+
+    /// <summary>Stable identifier for the separate synthetic demonstration catalogue.</summary>
+    public const string SampleId = "sample.effective-life";
+
+    internal const int MaxHtmlBytes = 32 * 1024 * 1024;
+    const string TimeZoneId = "Australia/Sydney";
     static readonly Column[] Scope = [new("table"), new("industry"), new("codeRanges"), new("parentPath")];
 
     /// <summary>Gets the record schemas, filters, flat views, identity policy and Australian date basis.</summary>
     public DatasetDefinition Definition { get; } = new(
-        sample ? "sample.effective-life" : "au.ato.effective-life",
-        sample ? "Synthetic effective lives" : "OpenDepreciation", "0.1.0", "Australia/Sydney", sample,
+        sample ? SampleId : ProductionId,
+        sample ? "Synthetic effective lives" : "OpenDepreciation", "0.1.0", TimeZoneId, sample,
         [
             new("effectiveLife", 1, "effective-life", Resource("effective-life.v1.schema.json"),
                 "effective_lives", "effective_life_history",
@@ -53,6 +61,21 @@ public sealed class OpenDepreciationDataset(bool sample = false) : IReferenceDat
         using var reader = new StreamReader(typeof(OpenDepreciationDataset).Assembly.GetManifestResourceStream(name)!);
         return reader.ReadToEnd().ReplaceLineEndings("\n");
     }
+
+    internal static string DownloadDate(DateTimeOffset downloadedAt) =>
+        TimeZoneInfo.ConvertTime(downloadedAt, TimeZoneInfo.FindSystemTimeZoneById(TimeZoneId))
+            .ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
+
+    /// <summary>Gets the current limitations to display with this dataset's source attribution.</summary>
+    /// <remarks>Applies to both historical and current observations, including releases created before this notice.</remarks>
+    public string Disclaimer => Definition.Synthetic
+        ? "Synthetic snapshot for demonstration only. These invented values are supplied without warranty and must not be used for tax decisions."
+        : "Unofficial snapshot. The source may have changed and errors may exist in the source or extraction. " +
+          "Check the dated original and applicable legislation at https://www.legislation.gov.au/ before relying on a value. " +
+          "To the extent permitted by law, the data is provided as is, without warranty of accuracy, completeness, currency or fitness for a particular purpose. " +
+          "Non-excludable rights remain. Reference only. No tax, legal or financial advice or determination of eligibility or applicable life. " +
+          "Building8 is independent of the ATO and the Commonwealth of Australia. Neither endorses this project. " +
+          "Check the reuse terms of each source before redistributing data.";
 
     /// <inheritdoc/>
     public string? ReviewDigestFor(SourceEdition edition) =>

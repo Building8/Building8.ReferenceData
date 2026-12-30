@@ -12,7 +12,8 @@ namespace Building8.ReferenceData.Host;
 /// <param name="Audience">The REST token audience. The MCP resource uses its own absolute endpoint URI.</param>
 /// <param name="ReadScope">The exact scope required to read the catalogue.</param>
 /// <param name="TrustEdge">Whether a trusted ingress supplies the external protocol header.</param>
-internal sealed record HostedAccess(Uri PublicOrigin, string Issuer, string Audience, string ReadScope, bool TrustEdge)
+/// <param name="ClockSkew">Permitted clock difference for token lifetime validation.</param>
+internal sealed record HostedAccess(Uri PublicOrigin, string Issuer, string Audience, string ReadScope, bool TrustEdge, TimeSpan ClockSkew)
 {
     private string Resource => PublicOrigin + "mcp";
     private string Metadata => PublicOrigin + ".well-known/oauth-protected-resource/mcp";
@@ -24,7 +25,12 @@ internal sealed record HostedAccess(Uri PublicOrigin, string Issuer, string Audi
     public static HostedAccess? Read(IConfiguration config)
     {
         if (!config.GetValue<bool>("Hosted"))
+        {
+            if (config["PublicOrigin"] is not null || config["Issuer"] is not null || config["Audience"] is not null ||
+                config["ReadScope"] is not null || config["TokenClockSkewSeconds"] is not null || config.GetValue<bool>("TrustEdge"))
+                throw new InvalidOperationException("Hosted access settings require Hosted=true.");
             return null;
+        }
 
         string Required(string key) => string.IsNullOrWhiteSpace(config[key])
             ? throw new InvalidOperationException($"Hosted mode requires {key}.") : config[key]!;
@@ -45,7 +51,8 @@ internal sealed record HostedAccess(Uri PublicOrigin, string Issuer, string Audi
         var scope = Required("ReadScope");
         if (!Regex.IsMatch(scope, @"\A[a-zA-Z0-9._:/-]{1,128}\z"))
             throw new InvalidOperationException("ReadScope must name a single read permission.");
-        return new HostedAccess(origin, issuer, Required("Audience"), scope, config.GetValue<bool>("TrustEdge"));
+        var skew = TimeSpan.FromSeconds(config.Integer("TokenClockSkewSeconds", 30, 0, 30));
+        return new HostedAccess(origin, issuer, Required("Audience"), scope, config.GetValue<bool>("TrustEdge"), skew);
     }
 
     /// <summary>Registers issuer, audience, expiry and scope checks for REST and MCP requests.</summary>
@@ -69,7 +76,7 @@ internal sealed record HostedAccess(Uri PublicOrigin, string Issuer, string Audi
                     IgnoreTrailingSlashWhenValidatingAudience = false,
                     RequireExpirationTime = true,
                     ValidateLifetime = true,
-                    ClockSkew = TimeSpan.FromSeconds(30)
+                    ClockSkew = ClockSkew
                 };
                 options.Events = new JwtBearerEvents
                 {

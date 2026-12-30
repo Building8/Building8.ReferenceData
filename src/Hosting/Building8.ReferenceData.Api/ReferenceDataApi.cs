@@ -33,6 +33,8 @@ public static class ReferenceDataApi
     {
         endpoints.MapOpenApi();
         var api = endpoints.MapGroup("/v1/datasets").WithTags("Reference data");
+        const string notice = "Keep attribution and disclaimer with quoted values. retrievedAt is the source download time. " +
+            "verifiedAt is the most recent source check or approval.";
         api.AddEndpointFilter(async (context, next) =>
         {
             try
@@ -68,7 +70,8 @@ public static class ReferenceDataApi
         {
             AllowOnly(http);
             return Json(http, data.ListReleases(d));
-        }).WithSummary("List immutable releases, corrections and downloads");
+        }).WithSummary("List immutable releases, corrections and downloads")
+          .WithDescription("Each release includes its attribution and source dates. " + notice);
 
         JsonGet(api, "/{d}/records", (HttpContext http, IReferenceQueries data, string d,
             string? q, string? type, string? release, string? asOf, int? limit, string? cursor) =>
@@ -76,30 +79,33 @@ public static class ReferenceDataApi
             string[] reserved = ["q", "type", "release", "asOf", "limit", "cursor"];
             var filters = http.Request.Query.Where(p => !reserved.Contains(p.Key, StringComparer.OrdinalIgnoreCase))
                 .ToDictionary(p => p.Key, p => p.Value.ToString());
-            var query = new SearchQuery(q, type, release, asOf, filters, limit ?? 50, cursor);
+            var query = new SearchQuery(q, type, release, asOf, filters, limit ?? PageSize.Default, cursor);
             return Json(http, data.SearchRecords(d, query, http.RequestAborted));
         }).WithSummary("Search published records")
-          .WithDescription("Supply release or asOf (YYYY-MM-DD). Pass declared filters as extra query keys. Repeat the same query with nextCursor as cursor.");
+          .WithDescription("Supply release or asOf (YYYY-MM-DD). Pass declared filters as extra query keys. Repeat the same query with nextCursor as cursor. " + notice);
 
         JsonGet(api, "/{d}/records/{id}", (HttpContext http, IReferenceQueries data,
             string d, string id, string? release, string? asOf) =>
         {
             AllowOnly(http, "release", "asOf");
             return Json(http, data.GetRecord(d, id, release, asOf));
-        }).WithSummary("Resolve a record and its source evidence");
+        }).WithSummary("Resolve a record and its source evidence")
+          .WithDescription(notice);
 
         JsonGet(api, "/{d}/records/{id}/history", (HttpContext http, IReferenceQueries data, string d, string id) =>
         {
             AllowOnly(http);
             return Json(http, data.GetRecordHistory(d, id));
-        }).WithSummary("Show observed intervals in the active catalogue");
+        }).WithSummary("Show observed intervals in the active catalogue")
+          .WithDescription("Match each observed release ID to its attribution in sources. " + notice);
 
         JsonGet(api, "/{d}/changes", (HttpContext http, IReferenceQueries data, string d,
             string from, string to, bool? full, int? limit, string? cursor) =>
         {
             AllowOnly(http, "from", "to", "full", "limit", "cursor");
-            return Json(http, data.CompareReleases(d, from, to, full ?? false, limit ?? 50, cursor, http.RequestAborted));
-        }).WithSummary("Compare two releases within one dataset");
+            return Json(http, data.CompareReleases(d, from, to, full ?? false, limit ?? PageSize.Default, cursor, http.RequestAborted));
+        }).WithSummary("Compare two releases within one dataset")
+          .WithDescription("Match from and to release IDs to their attributions in sources. " + notice);
 
         api.MapGet("/{d}/releases/{r}/files/{file}", (HttpContext http, IReferenceQueries data,
             string d, string r, string file) =>

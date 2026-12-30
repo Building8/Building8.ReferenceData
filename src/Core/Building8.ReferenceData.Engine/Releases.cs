@@ -136,7 +136,7 @@ public sealed partial class Catalogue
             FlatExport.Csv(Output(type.FileStem + ".csv"), id, source, adapter, type, records);
             FlatExport.Csv(Output(type.FileStem + ".excel.csv"), id, source, adapter, type, records, true);
         }
-        File.WriteAllText(Output("NOTICE.txt"), attribution + "\n");
+        File.WriteAllText(Output("NOTICE.txt"), attribution + "\n\n" + adapter.Disclaimer + "\n");
         var hashes = Directory.GetFiles(dir).Order(StringComparer.Ordinal).ToDictionary(p => Path.GetFileName(p), Files.Hash);
         Files.Write(Output("manifest.json"), new Manifest(id, descriptor, hashes, attribution, retrieved, DateTimeOffset.UtcNow));
         Verify(dir, id);

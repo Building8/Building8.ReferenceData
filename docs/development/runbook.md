@@ -82,7 +82,7 @@ Exit code 1 means the command failed. Exit code 2 means the quality checks block
 | `quality.json` | Read warnings and compare counts with the reviewed document. Investigate unexpected changes. |
 | `ledger.ndjson` | Check the classification of headers, groups, numeric entries, referrals and blank rows against the original layout. |
 | `records.ndjson` | Sample both tables at the beginning, middle and end. Check exact fractions, headings, parent paths, date meanings and evidence locators. |
-| `NOTICE.txt` | Verify the source, retrieval date, attribution and changes against the [Register terms](https://www.legislation.gov.au/terms-of-use). Keep uncertain content local. |
+| `NOTICE.txt` | Verify the download date, source, changes and attribution against the [source-specific terms](../datasets/redistribution.md). Preserve the current [disclaimer](../../DISCLAIMER.md) with any older release. Keep uncertain content local. |
 
 ```powershell
 if (!$candidate.quality.accepted -or !$candidate.releaseId) { throw 'No accepted candidate.' }
@@ -139,7 +139,7 @@ Start the local server with `dotnet $hostDll --root $store`. Open [health](http:
 | Wrong selection activated | Save the current revision ID for a forward switch. If you recorded an earlier revision, `dotnet $cli rollback --root $store --revision $previous` verifies that revision and restores its selection. |
 | SQLite database missing or damaged | Run `dotnet $cli reindex --root $store`. This rebuilds from the current pointer, catalogue descriptor and matching release directories. It needs no original source download. |
 | Immutable export corrupted | Restore the exact verified bytes from a trusted backup or roll back to a healthy revision. Never edit the manifest to match damaged bytes. |
-| Selection more than 30 local calendar days past verification | Production lookups require an explicit date or release. Run `dotnet $cli reverify --root $store --release $id` for the affected selected release. Matching metadata and bytes allow a fresh approval revision. Changed sources need a new import and review. |
+| Selection past the [configured verification window](../hosting/host.md#shared-catalogue-settings) of up to 30 local calendar days | Production lookups require an explicit date or release. Run `dotnet $cli reverify --root $store --release $id` for the affected selected release. Matching metadata and bytes allow a fresh approval revision. Changed sources need a new import and review. |
 
 ### Correct an extraction
 

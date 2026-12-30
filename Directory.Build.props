@@ -10,6 +10,9 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <RepoRoot>$(MSBuildThisFileDirectory)</RepoRoot>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="$(RepoRoot)DISCLAIMER.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
   <!-- Ship IntelliSense for the public API and catch documentation drift during development. -->
   <PropertyGroup Condition="!$(MSBuildProjectName.EndsWith('.Tests'))">
     <GenerateDocumentationFile>true</GenerateDocumentationFile>

@@ -21,6 +21,41 @@ public sealed class OperatorTests
     }
 
     [Fact]
+    public async Task ExportAndComparisonKeepNoticesAlongsideTheFiles()
+    {
+        var directory = Directory.CreateTempSubdirectory("reference-notice-");
+        try
+        {
+            var root = directory.FullName;
+            await Demo.Run("Cli", null, "demo", "--root", root);
+            var output = Path.Combine(root, "export");
+            var result = JsonSerializer.Deserialize<JsonElement>(await Demo.Run("Cli", null, "export", "--sample",
+                "--root", root, "--out", output, "--release", "SIM-1", "--q", "Fixed"));
+            var selection = JsonSerializer.Deserialize<JsonElement>(await File.ReadAllTextAsync(Path.Combine(output, "selection.json")));
+            var release = selection.GetProperty("release").GetString()!;
+            var notice = await File.ReadAllTextAsync(Path.Combine(output, "NOTICE.txt"));
+            var original = await File.ReadAllTextAsync(Path.Combine(root, "releases", release, "NOTICE.txt"));
+            Assert.Contains(release, notice);
+            Assert.Contains(selection.GetProperty("attribution").GetString()!, notice);
+            Assert.Contains(result.GetProperty("disclaimer").GetString()!, notice);
+            Assert.Contains(selection.GetProperty("disclaimer").GetString()!, original);
+            Assert.Contains("without warranty", original);
+            Assert.True(selection.TryGetProperty("retrievedAt", out _));
+            Assert.True(selection.TryGetProperty("verifiedAt", out _));
+
+            var changes = Path.Combine(root, "changes");
+            var diff = JsonSerializer.Deserialize<JsonElement>(await Demo.Run("Cli", null, "compare", "--sample",
+                "--root", root, "--from", "SIM-1", "--to", "SIM-2", "--out", changes));
+            var comparison = await File.ReadAllTextAsync(Path.Combine(changes, "NOTICE.txt"));
+            Assert.Equal(2, diff.GetProperty("sources").GetArrayLength());
+            Assert.Contains(diff.GetProperty("from").GetString()!, comparison);
+            Assert.Contains(diff.GetProperty("to").GetString()!, comparison);
+            Assert.Contains("without warranty", comparison);
+        }
+        finally { directory.Delete(recursive: true); }
+    }
+
+    [Fact]
     public async Task InventoryIsOfflineAndPartialPlansCannotActivateAnySource()
     {
         var directory = Directory.CreateTempSubdirectory("reference-plan-");

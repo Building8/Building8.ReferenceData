@@ -26,6 +26,30 @@ public sealed class DependencyTests
         name.StartsWith(Prefix, StringComparison.Ordinal) ? name[Prefix.Length..] : name;
 
     [Fact]
+    public void ReadmeBadgesMatchTheSourceBuild()
+    {
+        var props = XDocument.Load(Path.Combine(Root, "Directory.Build.props"));
+        var readme = File.ReadAllText(Path.Combine(Root, "README.md"));
+        string Property(string name) => props.Descendants(name).Single().Value;
+        void CheckBadge(string file, string value)
+        {
+            var svg = XDocument.Load(Path.Combine(Root, "docs", "images", file));
+            XNamespace ns = "http://www.w3.org/2000/svg";
+            Assert.Contains(value, svg.Descendants(ns + "text").Select(t => t.Value));
+            Assert.Contains($"{value}](docs/images/{file})", readme);
+        }
+
+        CheckBadge("source-version.svg", "v" + Property("Version"));
+        CheckBadge("runtime.svg", ".NET " + Version.Parse(Property("TargetFramework")["net".Length..]).Major);
+        CheckBadge("licence.svg", Property("PackageLicenseExpression"));
+        foreach (var workflow in new[] { "verify.yml", "nightly.yml" })
+        {
+            Assert.True(File.Exists(Path.Combine(Root, ".github", "workflows", workflow)));
+            Assert.Contains($"/actions/workflows/{workflow}/badge.svg?branch=main", readme);
+        }
+    }
+
+    [Fact]
     public void CompositionRootsAreTheOnlyProductionExecutables()
     {
         var solution = XDocument.Load(Path.Combine(Root, Solution));

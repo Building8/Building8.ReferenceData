@@ -58,8 +58,7 @@ public static partial class FederalRegister
     /// <exception cref="OperationCanceledException">The caller cancelled the operation or a request timed out.</exception>
     public static async Task<RegisterHistory> InspectHistoryAsync(CancellationToken cancellationToken = default)
     {
-        const string contains = "contains(name,'Effective Life of Depreciating Assets')";
-        var titles = (await ReadPages<Title>("Titles", contains, "id,name,isInForce,isPrincipal", cancellationToken))
+        var titles = (await ReadPages<Title>("Titles", TitleFilter, "id,name,isInForce,isPrincipal", cancellationToken))
             .Where(t => t.IsPrincipal && !t.Name.Contains("Amendment", StringComparison.OrdinalIgnoreCase)
                 && RegisterId.IsMatch(t.Id)).ToArray();
         if (titles.Length is 0 or > 10) throw new InvalidDataException("Unexpected number of principal titles.");

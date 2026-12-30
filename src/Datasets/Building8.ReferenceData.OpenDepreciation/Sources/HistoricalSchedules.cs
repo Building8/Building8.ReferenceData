@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using Building8.ReferenceData.Abstractions;
@@ -117,7 +116,7 @@ public static class HistoricalSchedules
         foreach (var name in names)
         {
             var file = new FileInfo(Path.Combine(directory, name));
-            if (file.Length is < 1 or > 32 * 1024 * 1024)
+            if (file.Length is < 1 or > OpenDepreciationDataset.MaxHtmlBytes)
                 throw new InvalidDataException($"Invalid length for {name}.");
             await using var input = file.OpenRead();
             await input.CopyToAsync(content, token);
@@ -172,16 +171,18 @@ public static class HistoricalSchedules
 
     internal static string Notice(Review review, DateTimeOffset downloadedAt)
     {
-        var date = TimeZoneInfo.ConvertTime(downloadedAt, TimeZoneInfo.FindSystemTimeZoneById("Australia/Sydney"))
-            .ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
+        var date = OpenDepreciationDataset.DownloadDate(downloadedAt);
         string intro = review.IsRuling
-            ? $"Based on Australian Taxation Office TR 2000/18 historical Tables A and B, accessed {date}. © Commonwealth of Australia.\n" +
+            ? $"Based on Australian Taxation Office TR 2000/18 historical Tables A and B, accessed {date}. © Australian Taxation Office for the Commonwealth of Australia.\n" +
               "Derived schedule with headings, fractions and dates normalised. Check the historical source and relevant amendments.\n" +
-              "Review the ATO copyright and attribution terms before redistribution. No endorsement or tax advice."
+              "ATO website permission generally allows copying, adaptation and distribution without implying ATO or Commonwealth endorsement. " +
+              "Check item-specific restrictions before sale or inclusion in a product for sale. " +
+              "https://www.ato.gov.au/law/view?fid=helpabout • https://www.ato.gov.au/about-ato/using-our-website • No endorsement or tax advice."
             : FederalRegister.RegisterNotice(review.Source, downloadedAt);
         if (review.IsRuling && review.Files.Length > 1)
             intro += $"\nBased on content from the Federal Register of Legislation at {date}. For the latest information on Australian Government legislation please go to https://www.legislation.gov.au.\n" +
-                     "Determination or amendment provisions applied to dated rows. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ • https://www.legislation.gov.au/terms-of-use";
+                     "Determination or amendment provisions applied to dated rows. CC BY 4.0 applies to eligible Register material only. " +
+                     FederalRegister.ReuseLinks;
         return intro + "\n" + string.Join("\n", review.Files.Select(f => $"{f.Id} {f.Url} SHA-256 {f.Sha256}"));
     }
 }

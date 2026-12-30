@@ -124,7 +124,7 @@ The [history builder](../../src/Core/Building8.ReferenceData.Engine/History.cs) 
 | Can I repeat the original lookup? | `release=<releaseId>` | The approved build with that exact ID, even after a correction |
 | Does this search match anything? | Valid date and filters | HTTP 200 with an empty `records` array if there are no matches |
 
-Supply at most one of `asOf` and `release`. Without either selector, a lookup uses the dataset's local day. In production this fails with HTTP 422 if verification is more than 30 local calendar days old. Explicit dates and releases still report freshness in `coverage`. Reindexing preserves the original approval times.
+Supply at most one of `asOf` and `release`. Without either selector, a lookup uses the dataset's local day. In production this fails with HTTP 422 when verification exceeds the [configured maximum age](../hosting/host.md#shared-catalogue-settings), which defaults to 30 local calendar days. Explicit dates and releases still report freshness in `coverage`. Reindexing preserves the original approval times.
 
 An explicit source end preserves any gap before the next edition. An open interval closes at the next selected start when one exists. Overlaps block activation. Check the returned coverage before using a date from any row as a historical lookup.
 
