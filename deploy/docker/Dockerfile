@@ -5,7 +5,7 @@ RUN dotnet restore Building8.ReferenceData.slnx --locked-mode
 RUN dotnet publish src/Tools/Building8.ReferenceData.Cli -c Release --no-restore -o /out/cli \
     && dotnet publish src/Hosting/Building8.ReferenceData.Host -c Release --no-restore -o /out/host
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 COPY DISCLAIMER.md ./
 USER app
