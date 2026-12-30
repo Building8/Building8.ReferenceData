@@ -13,6 +13,7 @@ try {
         $assembly, $version = $Matches[1], $Matches[2]
         $archive = [System.IO.Compression.ZipFile]::OpenRead($item.FullName)
         try {
+            if (!$archive.GetEntry('DISCLAIMER.md')) { throw "Missing data disclaimer in $($item.Name)" }
             $entry = $archive.GetEntry("lib/net10.0/$assembly.xml")
             if (!$entry) { throw "Missing XML documentation in $($item.Name)" }
             $stream = $entry.Open()

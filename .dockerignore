@@ -4,6 +4,7 @@
 !global.json
 !NuGet.config
 !README.md
+!DISCLAIMER.md
 !src/
 !src/**
 !samples/

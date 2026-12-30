@@ -111,16 +111,16 @@ public sealed class CompilationTests
         Assert.Contains(Read("Other").Diagnostics, item => item.Blocking && item.Code == "unclassified");
     }
 
-    /// <summary>The unexplained plus sign is visible in evidence and only the published star becomes a flag.</summary>
+    /// <summary>A matching label on an unreviewed row cannot authorise a historical symbol.</summary>
     [Fact]
     public void AdditionalSymbolIsNeverConvertedToACap()
     {
         var result = Parse(Industry + "<tr><td>Feed bins (including hay racks)</td><td>5</td><td>*+</td><td></td></tr>");
-        Assert.DoesNotContain(result.Diagnostics, item => item.Blocking);
+        Assert.Contains(result.Diagnostics, item => item.Blocking && item.Code == "marker");
         var record = result.Records[0];
         Assert.Equal("*+", record.Evidence[0].Raw.GetProperty("markers").GetString());
         Assert.Equal(["*"], record.Data.Deserialize<EffectiveLife>(Wire.Json)!.Markers);
-        Assert.Contains(result.Diagnostics, item => item.Code == "unexplainedMarker");
+        Assert.DoesNotContain(result.Diagnostics, item => item.Code == "historicalMarker");
     }
 
     /// <summary>Tab adjustments target verified physical coordinates and fail on a truncated group.</summary>

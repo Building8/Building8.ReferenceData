@@ -181,19 +181,32 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
         }
 
         var years = Years.Parse(life);
-        var flags = markers.Replace(" ", "");
-        if (compilation && flags == "*+" && label == "Feed bins (including hay racks)")
-        {
-            diagnostics.Add(new("unexplainedMarker", $"{row.Position} additional '+' retained in raw evidence.", false));
-            flags = "*";
-        }
-        if (flags.Any(c => c is not ('*' or '#')) || flags.Distinct().Count() != flags.Length)
-            diagnostics.Add(new("marker", $"{row.Position} unexpected markers '{markers}'. Check original row."));
-        var published = new[] { "*", "#" }.Where(flags.Contains).ToArray();
+        var published = ParseMarkers(row, industry, compilation ? source.SourceId : null, diagnostics);
         Emit(row, "effectiveLife", label, path,
             new EffectiveLife(section, industry, path, years, published, new(dateKind, parsedDate)));
         counts[section] = counts.GetValueOrDefault(section) + 1;
         return "effectiveLife";
+    }
+
+    /// <summary>Projects only the two effective-life markers. The full cell stays in the row evidence.</summary>
+    internal static string[] ParseMarkers(PhysicalRow row, Industry? industry, string? compilationId,
+        List<Diagnostic> diagnostics)
+    {
+        var markers = Clean(row.Cell(2));
+        var flags = markers.Replace(" ", "");
+        if (flags == "*+" && row is { Section: "A", TableIndex: 11, RowIndex: 11, Label: "Feed bins (including hay racks)" }
+            && industry is { Label: "Beef cattle farming", CodeRanges: [{ From: "01420", To: "01420" }] }
+            && compilationId is "F2017C00490" or "F2018C00408" or "F2019C00589" or "F2020C00333" or "F2020C00565")
+        {
+            diagnostics.Add(new("historicalMarker",
+                $"{row.Position} '+' identifies a separate primary production provision (F2017L00746 s 4). " +
+                "F2021L00908 Schedule 1 item 8 removed it without changing the life. See explanatory statement " +
+                "paragraph 11. The raw marker is preserved. No eligibility is inferred.", false));
+            flags = "*";
+        }
+        if (flags.Any(c => c is not ('*' or '#')) || flags.Distinct().Count() != flags.Length)
+            diagnostics.Add(new("marker", $"{row.Position} unexpected markers '{markers}'. Check original row."));
+        return new[] { "*", "#" }.Where(flags.Contains).ToArray();
     }
 
     static Industry ParseIndustry(Match heading)

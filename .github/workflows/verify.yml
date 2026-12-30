@@ -2,29 +2,69 @@ name: Verify
 on:
   push:
   pull_request:
+  merge_group:
 permissions:
   contents: read
+concurrency:
+  group: verify-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Verify the release digest before extracting the CLI. Keep detection rules
+      # outside the checkout so a PR cannot add its own exclusions.
+      - name: Check the entire history of this ref locally
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --proto '=https' --proto-redir '=https' --retry 3 -fsSL \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz \
+            -o gitleaks.tar.gz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz' | sha256sum --check -
+          tar -xzf gitleaks.tar.gz gitleaks
+          printf '[extend]\nuseDefault = true\n' > default.toml
+          touch .gitleaksignore
+          ./gitleaks git --no-banner --redact=100 --ignore-gitleaks-allow \
+            --config=default.toml --gitleaks-ignore-path=.gitleaksignore \
+            --log-opts='--full-history -m HEAD' "$GITHUB_WORKSPACE"
   offline:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-dotnet@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x
-      - run: dotnet restore --locked-mode
-      - run: dotnet build -c Release --no-restore
+      # Fail on moderate or worse advisories and on a missing or unavailable audit feed.
+      - name: Restore locked dependencies and audit the full NuGet graph
+        run: >-
+          dotnet restore Building8.ReferenceData.slnx --locked-mode
+          -p:NuGetAudit=true -p:NuGetAuditMode=all
+          '-warnaserror:NU1900,NU1902,NU1903,NU1904,NU1905'
+      - run: dotnet build -c Release --no-restore -warnaserror
       - run: dotnet test -c Release --no-build
       - run: dotnet pack -c Release --no-build --output artifacts/packages
       - shell: pwsh
         run: ./scripts/test-packages.ps1
   containers:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: sh deploy/azure/test-operator.sh
       - run: |
           az bicep build --file deploy/azure/main.bicep --stdout >/dev/null

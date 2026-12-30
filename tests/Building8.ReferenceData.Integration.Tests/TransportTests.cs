@@ -48,6 +48,8 @@ public sealed class TransportTests(Demo demo) : IClassFixture<Demo>
             Assert.False(response.IsError is true, $"{tool} {string.Join(" ", response.Content)}");
             Assert.True(response.StructuredContent.HasValue);
             Assert.True(JsonElement.DeepEquals(expected, response.StructuredContent.Value), $"Mismatch for {url}.");
+            var text = Assert.IsType<ModelContextProtocol.Protocol.TextContentBlock>(Assert.Single(response.Content));
+            Assert.True(JsonElement.DeepEquals(expected, JsonSerializer.Deserialize<JsonElement>(text.Text)));
             return expected;
         }
 
@@ -86,6 +88,22 @@ public sealed class TransportTests(Demo demo) : IClassFixture<Demo>
         var edit = change.GetProperty("changes").EnumerateArray().Single(c => c.GetProperty("id").GetString() == id);
         Assert.Equal(10, Numerator(edit.GetProperty("before")));
         Assert.Equal(8, Numerator(edit.GetProperty("after")));
+
+        var disclaimer = releases.GetProperty("disclaimer").GetString();
+        Assert.False(string.IsNullOrWhiteSpace(disclaimer));
+        foreach (var result in new[] { portable, earlier, history, change })
+            Assert.Equal(disclaimer, result.GetProperty("disclaimer").GetString());
+        foreach (var citation in history.GetProperty("sources").EnumerateArray()
+            .Concat(change.GetProperty("sources").EnumerateArray()).Append(portable).Append(earlier))
+        {
+            var approved = Assert.Single(releases.GetProperty("releases").EnumerateArray(),
+                r => r.GetProperty("releaseId").GetString() == citation.GetProperty("releaseId").GetString());
+            foreach (var property in new[] { "attribution", "retrievedAt", "verifiedAt", "sourceSha256" })
+                Assert.Equal(approved.GetProperty(property).GetString(), citation.GetProperty(property).GetString());
+        }
+        var cliGet = await Demo.Run("Cli", null, "get", "--root", demo.Root, "--sample", "--dataset", Life,
+            "--id", id, "--release", "SIM-1");
+        Assert.True(JsonElement.DeepEquals(earlier, JsonSerializer.Deserialize<JsonElement>(cliGet)));
 
         var fixedRow = await Same($"/{Life}/records?q=Fixed&release=SIM-2", "search_records",
             new() { ["dataset"] = Life, ["q"] = "Fixed", ["release"] = "SIM-2" });

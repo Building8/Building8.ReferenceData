@@ -289,10 +289,20 @@ try
     object Diff()
     {
         var comparison = queries.Compare(store.Read(), dataset, Need("from"), Need("to"), full, token);
+        var sources = new[] { comparison.From, comparison.To }.Distinct().Select(store.Validate).ToArray();
+        var disclaimer = store.Adapter(dataset).Disclaimer;
         var dir = Output();
+        WriteNotice(dir, sources, disclaimer);
         Save(dir, "comparison.json", comparison);
         Save(dir, "increment.json", comparison.Increment());
-        return new { dir, comparison.From, comparison.To, comparison.Counts };
+        return new { dir, comparison.From, comparison.To, comparison.Counts, disclaimer,
+            sources = sources.Select(m => new { m.ReleaseId, m.Attribution, m.RetrievedAt }) };
+    }
+
+    static void WriteNotice(string directory, Manifest[] sources, string disclaimer)
+    {
+        var notices = sources.Select(m => $"{m.Descriptor.Source.SourceId} ({m.ReleaseId})\n{m.Attribution}");
+        File.WriteAllText(Path.Combine(directory, "NOTICE.txt"), string.Join("\n\n", notices) + "\n\n" + disclaimer + "\n");
     }
 
     object Export()
@@ -316,8 +326,10 @@ try
             foreach (var safe in new[] { false, true })
                 FlatExport.Csv(Path.Combine(dir, type.FileStem + (safe ? ".excel.csv" : ".csv")), release,
                     manifest.Descriptor.Source, adapter, type, rows, safe);
-        Save(dir, "selection.json", new { release, search, manifest.Attribution, count = rows.Count });
-        return new { dir, release, count = rows.Count };
+        WriteNotice(dir, [manifest], adapter.Disclaimer);
+        Save(dir, "selection.json", new { release, search, manifest.Attribution, manifest.RetrievedAt,
+            verifiedAt = response.GetProperty("verifiedAt"), adapter.Disclaimer, count = rows.Count });
+        return new { dir, release, count = rows.Count, manifest.Attribution, manifest.RetrievedAt, adapter.Disclaimer };
     }
 
     static void Save<T>(string dir, string name, T value)

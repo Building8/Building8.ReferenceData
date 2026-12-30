@@ -158,6 +158,64 @@ public sealed class AcceptanceTests : IDisposable
     private static int Numerator(DataRecord r) => r.Data.GetProperty("lifeYears").GetProperty("numerator").GetInt32();
 
     [Fact]
+    public void RetrievalAndAttributionRemainPinnedAcrossVerificationAndComparisonPages()
+    {
+        var source = new SourceEdition("first", new(2024, 1, 1), "demo.csv", "csv");
+        var bytes = File.ReadAllBytes(Path.Combine(Fixtures, "fixtures/branches/BR-1.csv"));
+        var retrieved = new DateTimeOffset(2024, 1, 2, 10, 30, 0, TimeSpan.FromHours(11));
+        var id = store.Stage(Branch, source, bytes, "Original attribution", retrieved).ReleaseId!;
+        store.Promote(id);
+        Approve(1, 1);
+        store.Reverify(id, source, bytes);
+        var verified = store.Read().Catalogue.Releases.Single(r => r.ReleaseId == id).VerifiedAt;
+
+        void CheckSource(JsonElement result)
+        {
+            Assert.Equal(id, result.GetProperty("releaseId").GetString());
+            Assert.Equal("Original attribution", result.GetProperty("attribution").GetString());
+            Assert.Equal(retrieved, result.GetProperty("retrievedAt").GetDateTimeOffset());
+            Assert.Equal(verified, result.GetProperty("verifiedAt").GetDateTimeOffset());
+        }
+
+        var empty = Wire.Element(queries.SearchRecords(Branch, new("No match", AsOf: "2024-02-01")));
+        Assert.Empty(empty.GetProperty("records").EnumerateArray());
+        CheckSource(empty);
+        Assert.Contains("without warranty", empty.GetProperty("disclaimer").GetString());
+        var single = Wire.Element(queries.GetRecord(Branch, "0012", id));
+        CheckSource(single);
+        var history = Wire.Element(queries.GetRecordHistory(Branch, "0012"));
+        CheckSource(Assert.Single(history.GetProperty("sources").EnumerateArray()));
+        Assert.Equal(2, history.GetProperty("coverage").GetArrayLength());
+
+        string? cursor = null;
+        do
+        {
+            var page = Wire.Element(queries.CompareReleases(Branch, "first", "BR-2", limit: 1, cursor: cursor));
+            var sources = page.GetProperty("sources").EnumerateArray().ToArray();
+            Assert.Equal(2, sources.Length);
+            CheckSource(Assert.Single(sources, s => s.GetProperty("releaseId").GetString() == id));
+            Assert.Contains(sources, s => s.GetProperty("attribution").GetString() == "Synthetic");
+            cursor = page.GetProperty("nextCursor").GetString();
+        } while (cursor != null);
+    }
+
+    [Fact]
+    public void AChangedManifestCannotSupplyUnapprovedAttributionToIndexedResults()
+    {
+        Approve(1, 0);
+        var id = store.Read().Catalogue.Releases.Single().ReleaseId;
+        var dir = store.Release(id);
+        var manifest = store.Validate(id);
+        // Record reads need only the verified index and manifest, even after the first read.
+        File.Delete(Path.Combine(dir, "records.ndjson"));
+        Assert.Equal("Synthetic", Wire.Element(queries.GetRecord(Branch, "0010")).GetProperty("attribution").GetString());
+        Files.Write(Path.Combine(dir, "manifest.json"), manifest with { Attribution = "Tampered" });
+        Assert.Equal(503, Assert.Throws<QueryException>(() => queries.GetRecord(Branch, "0010")).Status);
+        Assert.Equal(503, Assert.Throws<QueryException>(() => queries.SearchRecords(Branch, new())).Status);
+        Assert.Equal(503, Assert.Throws<QueryException>(() => queries.GetRecordHistory(Branch, "0010")).Status);
+    }
+
+    [Fact]
     public void SourceAliasCannotShadowAnEarlierReleaseDigest()
     {
         Approve(1,0);

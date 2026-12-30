@@ -87,6 +87,29 @@ public sealed class HistoricalSchedulesTests
     }
 
     [Fact]
+    public void RightsAndDisclaimerDistinguishRulingsRegisterAndMixedReleases()
+    {
+        var adapter = new OpenDepreciationDataset();
+        Assert.Contains("Unofficial snapshot", adapter.Disclaimer);
+        Assert.Contains("without warranty", adapter.Disclaimer);
+        Assert.Contains("Non-excludable", adapter.Disclaimer);
+        Assert.Contains("No tax, legal or financial advice", adapter.Disclaimer);
+        Assert.Contains("Synthetic", new OpenDepreciationDataset(sample: true).Disclaimer);
+        var retrieved = new DateTimeOffset(2025, 7, 10, 20, 0, 0, TimeSpan.Zero);
+        foreach (var source in HistoricalSchedules.AllEditions)
+        {
+            var notice = FederalRegister.Attribution(source, retrieved);
+            bool ruling = source.SeriesId == "TR2000/18";
+            bool register = !ruling || HistoricalSchedules.FileNames(source.SourceId).Length > 1;
+            Assert.Equal(ruling, notice.Contains("https://www.ato.gov.au/about-ato/using-our-website"));
+            Assert.Equal(register, notice.Contains("https://creativecommons.org/licenses/by/4.0/"));
+            Assert.Equal(register, notice.Contains("Based on content from the Federal Register of Legislation at 11 July 2025."));
+            Assert.Contains("11 July 2025", notice);
+            Assert.Contains(source.Url, notice);
+        }
+    }
+
+    [Fact]
     public void ChangedMetadataIncompleteLedgerAndMissingTablesBlockHistoricalData()
     {
         var adapter = new OpenDepreciationDataset();

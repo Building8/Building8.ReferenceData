@@ -54,6 +54,16 @@ public sealed class OpenDepreciationDataset(bool sample = false) : IReferenceDat
         return reader.ReadToEnd().ReplaceLineEndings("\n");
     }
 
+    /// <summary>Gets the current limitations to display with this dataset's source attribution.</summary>
+    /// <remarks>Applies to both historical and current observations, including releases created before this notice.</remarks>
+    public string Disclaimer => Definition.Synthetic
+        ? "Synthetic snapshot for demonstration only. These invented values are supplied without warranty and must not be used for tax decisions."
+        : "Unofficial snapshot. The source may have changed and errors may exist in the source or extraction. " +
+          "Check the dated original and applicable legislation at https://www.legislation.gov.au/ before relying on a value. " +
+          "To the extent permitted by law, the data is provided as is, without warranty of accuracy, completeness, currency or fitness for a particular purpose. " +
+          "Non-excludable rights remain. Reference only. No tax, legal or financial advice or determination of eligibility or applicable life. " +
+          "Building8 is independent of the ATO and the Commonwealth of Australia. Neither endorses this project.";
+
     /// <inheritdoc/>
     public string? ReviewDigestFor(SourceEdition edition) =>
         !Definition.Synthetic && HistoricalSchedules.Reviews.TryGetValue(edition.SourceId, out var review)

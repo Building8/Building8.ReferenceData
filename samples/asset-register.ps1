@@ -50,6 +50,10 @@ function Get-ScheduleObservation {
         SourceDate = $item.data.sourceDate.value
         SourceUrl = $pinned.source.url
         SourceSha256 = $pinned.sourceSha256
+        RetrievedAt = $pinned.retrievedAt
+        VerifiedAt = $pinned.verifiedAt
+        Attribution = $pinned.attribution
+        Disclaimer = $pinned.disclaimer
         Locator = $evidence.locator | ConvertTo-Json -Compress
     }
 }

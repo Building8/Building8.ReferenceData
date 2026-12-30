@@ -15,6 +15,9 @@ Completed locally on 30 December 2026, Australian eastern time. Windows, .NET SD
 - [x] **Archive review.** Inventoried 31 principal version windows. Checked the original 2001 determination and ten amending texts, including the January 2003 changes to lifts and escalators. Added a [historical source map](datasets/historical-sources.md). Cross-checked the ATO snapshots against principal and amendment texts. Verified the 2001 jojoba discrepancy, the July 2004 security block and the October additions.
 - [x] **Continuous catalogue.** Fetched and verified 49 distinct source documents. Staged and approved [32 consecutive editions](datasets/history-audit.json) from 1 January 2001 locally. The combined ledger has 174,235 rows, with 133,700 effective-life records and 2,487 referrals counted across editions. The 20-edition XML audit accounted for 127,500 physical rows and 97,951 numeric positions, including 21 repeated positions. The three previously approved modern release IDs stayed unchanged. Incomplete and mismatched plans were rejected with the old revision still active. The [asset register example](examples/asset-register.md) reopened the exact 2002 value after the 2003 change.
 
+- [x] **Attribution and accuracy.** Added the [data disclaimer](../DISCLAIMER.md) to packages, new notices and query responses, including historical releases. Recorded [separate reuse conditions](datasets/redistribution.md) for ATO and Register sources. Identified the [feed-bin marker](datasets/marker-review.md) and replayed all 32 snapshots. The 136,187 records and their evidence were unchanged. Five advisories now explain the sign.
+- [x] **Repository controls.** Added protected-branch checks, workflow permissions, dependency review and redacted local secret scanning. See [which checks depend on public visibility](development/repository-security.md#after-an-authorised-public-transition). No publication or automatic deployment is part of these changes.
+
 ## Final commands and results
 
 Run from the repository root. [AGENTS.md](../AGENTS.md) gives the exact command sequence. The [operator runbook](development/runbook.md) covers local import, comparison, correction and recovery.
@@ -25,15 +28,15 @@ Run from the repository root. [AGENTS.md](../AGENTS.md) gives the exact command 
 | `dotnet restore Building8.ReferenceData.slnx --locked-mode` | All dependencies resolved |
 | `dotnet list Building8.ReferenceData.slnx package --include-transitive --vulnerable --no-restore` | NuGet reported no known vulnerabilities across the 13 projects at review time |
 | `dotnet build Building8.ReferenceData.slnx -c Release --no-restore` | 0 warnings, 0 errors |
-| `dotnet test Building8.ReferenceData.slnx -c Release --no-build` | 127 passed, 0 failed, 0 skipped. Contract 4, Engine 44, OpenDepreciation 55, Integration 24 |
+| `dotnet test Building8.ReferenceData.slnx -c Release --no-build` | 138 passed, 0 failed, 0 skipped. Contract 4, Engine 46, OpenDepreciation 63, Integration 25 |
 | `dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests --no-restore -c Release -p:VerifyRegister=true --filter Category=Register` | Separately 1 passed, 0 failed, 0 skipped. Real network requests. Rebuilt with the default property afterwards |
 | `dotnet test tests/Building8.ReferenceData.Integration.Tests --no-restore -c Release -p:VerifyOfficialCatalogue=true --filter Category=OfficialCatalogue` | Separately 3 passed using three approved editions and a local listener |
 | `dotnet test tests/Building8.ReferenceData.Integration.Tests -c Release --no-restore -p:VerifyHistoricalCatalogue=true --filter Category=OfficialCatalogue` | 6 passed, including 64 date probes, pre-2001 rejection, principal and amendment evidence and the 2003 override in REST and SQLite |
 | `dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests -c Release --no-restore -p:VerifyCompilations=true --filter Category=Compilations` | All 20 independent XML comparisons passed using the locally cached originals |
 | `dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests -c Release --no-restore -p:VerifyArchive=true --filter Category=Archive` | Separately 1 passed against 11 historical documents |
 | `dotnet pack Building8.ReferenceData.slnx -c Release --no-build --output artifacts/packages` | Six reusable libraries, each with the README and XML documentation |
-| `pwsh -File ./scripts/test-packages.ps1` | Verified 420 XML member entries. External temporary consumer restored the six packages with a fresh dependency cache and ran successfully |
-| `pwsh -File ./scripts/test-clean.ps1` | PowerShell clean copy passed all 127 tests, verified 40/3 and bench history, and downloaded a byte-identical spreadsheet. The POSIX startup path was also exercised with Git for Windows during the initial review. |
+| `pwsh -File ./scripts/test-packages.ps1` | Verified 423 XML member entries and a data disclaimer in every package. External temporary consumer restored the six packages with a fresh dependency cache and ran successfully |
+| `pwsh -File ./scripts/test-clean.ps1` | PowerShell clean copy passed all 138 tests, verified 40/3 and bench history, and downloaded a byte-identical spreadsheet. The POSIX startup path was also exercised with Git for Windows during the initial review. |
 | `docker compose -p b8-reference-check up --build -d` with `REFERENCE_PORT=15080` | Operator exited 0. Host ready, Fixed 40/3 and branch 0011 verified |
 | [Azure local checks](hosting/azure.md) | Bicep build and build-params passed, seven isolated shell checks passed |
 

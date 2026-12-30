@@ -26,6 +26,7 @@ Stop the demo with **Ctrl+C**. If using Docker, run `docker compose down`.
 
 - Read [the 2003 amendment example](../datasets/historical-sources.md#what-happened-to-lifts). Verify the old values, new scope and commencement against the original. With the [full catalogue](local.md#7-build-the-full-history), run the [asset register example](../examples/asset-register.md) to compare dates and pin an answer.
 - Confirm the [source notice](../datasets/open-depreciation.md#source-notice) and [dependency inventory](dependencies.md) apply to what you intend to distribute. The repository contains synthetic fixtures, source links and review metadata. Keep downloaded originals and generated official records out of Git.
-- Inspect the [verification log](../progress.md) and the GitHub Actions run for the commit under review. Resolve any failed checks before changing repository visibility.
+- Read the [data disclaimer](../../DISCLAIMER.md), [source reuse conditions](../datasets/redistribution.md) and [marker findings](../datasets/marker-review.md). Confirm the notice travels with a quoted result.
+- Inspect the [verification log](../progress.md), [security checklist](repository-security.md) and the GitHub Actions run for the commit under review. Resolve any failed checks before changing repository visibility.
 
 For a deeper review, [rehearse a rejected import](runbook.md#offline-rehearsal), [check an official edition](local.md#6-import-and-serve-an-official-edition) or [verify the archive independently](../datasets/open-depreciation.md#check-the-early-amendments).

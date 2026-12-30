@@ -89,22 +89,32 @@ public sealed class Queries(Catalogue store) : IReferenceQueries
     private Manifest ManifestFor(Approval item)
     {
         var path = Path.Combine(store.Release(item.ReleaseId), "manifest.json");
-        if (Files.Hash(path) != item.ManifestSha256) throw new QueryException("Manifest integrity failure.", 503);
-        return Files.Read<Manifest>(path);
+        // Read and verify the exact same bytes once per cited release. No export or private source is needed.
+        var bytes = File.ReadAllBytes(path);
+        if (Wire.Digest(bytes) != item.ManifestSha256) throw new QueryException("Manifest integrity failure.", 503);
+        return JsonSerializer.Deserialize<Manifest>(bytes, Wire.Json)
+            ?? throw new QueryException("Missing release manifest.", 503);
+    }
+
+    private object SourceFor(Approval item)
+    {
+        var manifest = ManifestFor(item);
+        return new { item.ReleaseId, item.Descriptor.Source, item.Descriptor.SourceSha256,
+            manifest.Attribution, manifest.RetrievedAt, item.VerifiedAt };
     }
 
     /// <inheritdoc/>
     public object ListReleases(string dataset)
     {
         var rev = store.Read();
-        return new { apiVersion = Api, revision = rev.Id, dataset, coverage = Periods(rev, dataset),
+        return new { apiVersion = Api, revision = rev.Id, dataset, store.Adapter(dataset).Disclaimer, coverage = Periods(rev, dataset),
             releases = rev.Catalogue.Releases.Where(x => x.Descriptor.Dataset == dataset)
                 .OrderBy(x => x.Descriptor.Source.From).Select(x =>
                 {
                     var d = x.Descriptor;
                     var manifest = ManifestFor(x);
                     return new { x.ReleaseId, x.Selected, x.VerifiedAt, d.Source, d.SourceSha256, d.Schemas,
-                        d.Supersedes, d.Reason, d.AdapterVersion, d.Counts, manifest.Attribution, manifest.BuiltAt,
+                        d.Supersedes, d.Reason, d.AdapterVersion, d.Counts, manifest.Attribution, manifest.RetrievedAt, manifest.BuiltAt,
                         files = manifest.Files.Append(new("manifest.json", x.ManifestSha256)).Select(f =>
                             new { name = f.Key, sha256 = f.Value, url = Link(dataset, x.ReleaseId, f.Key) }) };
                 }).ToArray() };
@@ -145,8 +155,10 @@ public sealed class Queries(Catalogue store) : IReferenceQueries
         var item = page == null ? Resolve(rev, dataset, query.Release, query.AsOf) : Resolve(rev, dataset, page.ReleaseId, null);
         var offset = page?.Offset ?? 0;
         var rows = store.Index.Search(rev.Database, item.ReleaseId, query with { Limit = query.Limit + 1 }, offset, cancellationToken);
+        var manifest = ManifestFor(item);
         return new { apiVersion = Api, dataset, revision = rev.Id, item.ReleaseId, item.Descriptor.Source,
-            item.Descriptor.SourceSha256, item.VerifiedAt, coverage = Periods(rev, dataset), records = rows.Take(query.Limit).ToArray(),
+            item.Descriptor.SourceSha256, manifest.Attribution, manifest.RetrievedAt, item.VerifiedAt, store.Adapter(dataset).Disclaimer,
+            coverage = Periods(rev, dataset), records = rows.Take(query.Limit).ToArray(),
             nextCursor = rows.Length <= query.Limit ? null : Cursor(new(rev.Id, key, offset + query.Limit, item.ReleaseId)) };
     }
 
@@ -156,8 +168,10 @@ public sealed class Queries(Catalogue store) : IReferenceQueries
         var rev = store.Read();
         var item = Resolve(rev, dataset, release, asOf);
         var record = store.Index.Get(rev.Database, item.ReleaseId, id) ?? throw new QueryException("Unknown record.", 404);
+        var manifest = ManifestFor(item);
         return new { apiVersion = Api, dataset, revision = rev.Id, item.ReleaseId, item.Descriptor.Source,
-            item.Descriptor.SourceSha256, item.VerifiedAt, coverage = Periods(rev, dataset), record };
+            item.Descriptor.SourceSha256, manifest.Attribution, manifest.RetrievedAt, item.VerifiedAt, store.Adapter(dataset).Disclaimer,
+            coverage = Periods(rev, dataset), record };
     }
 
     /// <inheritdoc/>
@@ -173,9 +187,10 @@ public sealed class Queries(Catalogue store) : IReferenceQueries
                     (p.ToExclusive == null || today < p.ToExclusive))
         }).ToArray();
         if (history.Length == 0) throw new QueryException("Unknown record.", 404);
-        return new { apiVersion = Api, dataset, revision = rev.Id, id, coverage, history,
-            sources = rev.Catalogue.Releases.Where(r => r.Selected && r.Descriptor.Dataset == dataset)
-                .Select(r => new { r.ReleaseId, r.Descriptor.Source }) };
+        var contributing = history.SelectMany(x => x.ReleaseIds).ToHashSet(StringComparer.Ordinal);
+        return new { apiVersion = Api, dataset, revision = rev.Id, id, coverage, store.Adapter(dataset).Disclaimer,
+            sources = rev.Catalogue.Releases.Where(r => r.Selected && r.Descriptor.Dataset == dataset && contributing.Contains(r.ReleaseId))
+                .Select(SourceFor).ToArray(), history };
     }
 
     private readonly SemaphoreSlim comparisonLock = new(1);
@@ -215,9 +230,9 @@ public sealed class Queries(Catalogue store) : IReferenceQueries
         var result = Compare(rev, dataset, from, to, full, cancellationToken);
         var offset = page?.Offset ?? 0;
         return new { apiVersion = Api, revision = rev.Id, dataset, result.From, result.To, result.Counts,
-            result.Correction, result.Boundary, coverage = Periods(rev, dataset),
+            result.Correction, result.Boundary, coverage = Periods(rev, dataset), store.Adapter(dataset).Disclaimer,
             sources = rev.Catalogue.Releases.Where(r => r.ReleaseId == result.From || r.ReleaseId == result.To)
-                .Select(r => new { r.ReleaseId, r.Descriptor.Source }),
+                .Select(SourceFor).ToArray(),
             changes = result.Changes.Skip(offset).Take(limit).ToArray(),
             nextCursor = result.Changes.Length <= offset + limit ? null : Cursor(new(rev.Id, key, offset + limit, result.To)) };
     }

@@ -1,7 +1,11 @@
 namespace Building8.ReferenceData.Abstractions;
 
 /// <summary>Supplies the same read-only catalogue operations to in-process, HTTP and protocol clients.</summary>
-/// <remarks>Results are JSON-serializable envelopes. Preserve the resolved release IDs to repeat a query after a catalogue change.</remarks>
+/// <remarks>
+/// Results are JSON-serializable envelopes. Preserve the resolved release IDs to repeat a query after a catalogue change.
+/// Keep the disclaimer and source attribution with any values quoted from a result. Retrieval identifies when the
+/// source was obtained. Verification can be more recent and does not extend a publication's coverage.
+/// </remarks>
 /// <exception cref="QueryException">The request is invalid, the requested data is unavailable or the catalogue is unavailable.</exception>
 public interface IReferenceQueries
 {
@@ -16,14 +20,14 @@ public interface IReferenceQueries
 
     /// <summary>Lists approved extractions, including superseded builds that remain addressable.</summary>
     /// <param name="dataset">Registered dataset ID.</param>
-    /// <returns>Source editions, verification times, correction metadata and download links with checksums.</returns>
+    /// <returns>The disclaimer and releases with attribution, retrieval and verification times, corrections and download links.</returns>
     object ListReleases(string dataset);
 
     /// <summary>Searches a single resolved release and returns a bounded page of matching entries.</summary>
     /// <param name="dataset">Registered dataset ID.</param>
     /// <param name="query">Text, filters, selection and continuation options.</param>
     /// <param name="cancellationToken">Signals that the index lookup should stop.</param>
-    /// <returns>Matching records, source information, resolved release ID and an optional next cursor.</returns>
+    /// <returns>Matching records, attribution, disclaimer, source dates, resolved release ID and an optional next cursor.</returns>
     object SearchRecords(string dataset, SearchQuery query, CancellationToken cancellationToken = default);
 
     /// <summary>Looks up a stable record ID in one snapshot.</summary>
@@ -31,13 +35,13 @@ public interface IReferenceQueries
     /// <param name="id">Stable key within the dataset.</param>
     /// <param name="release">Immutable release ID or selected source ID. Omit when using <paramref name="asOf"/>.</param>
     /// <param name="asOf">Calendar date in <c>yyyy-MM-dd</c> form. Omit both selectors for today's verified coverage.</param>
-    /// <returns>The entry with its original evidence and resolved source.</returns>
+    /// <returns>The entry with its evidence, resolved source, attribution, retrieval time and disclaimer.</returns>
     object GetRecord(string dataset, string id, string? release = null, string? asOf = null);
 
     /// <summary>Retrieves observed values across the selected editions of a dataset.</summary>
     /// <param name="dataset">Registered dataset ID.</param>
     /// <param name="id">Stable record key.</param>
-    /// <returns>Observations, including the contributing releases and evidence for each period.</returns>
+    /// <returns>Observations, evidence, the disclaimer and source attributions for contributing releases.</returns>
     object GetRecordHistory(string dataset, string id);
 
     /// <summary>Compares entries by stable ID across two approved snapshots of the same dataset.</summary>
@@ -48,7 +52,7 @@ public interface IReferenceQueries
     /// <param name="limit">Maximum number of entries in this page, from 1 through 100.</param>
     /// <param name="cursor">Continuation from the previous response for this comparison, or null to start.</param>
     /// <param name="cancellationToken">Signals that comparison should stop.</param>
-    /// <returns>Counts for the complete comparison plus a page of changes and an optional next cursor.</returns>
+    /// <returns>Counts, a page of changes, the disclaimer, source attributions and an optional next cursor.</returns>
     object CompareReleases(string dataset, string from, string to, bool full = false,
         int limit = 50, string? cursor = null, CancellationToken cancellationToken = default);
 

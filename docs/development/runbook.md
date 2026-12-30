@@ -82,7 +82,7 @@ Exit code 1 means the command failed. Exit code 2 means the quality checks block
 | `quality.json` | Read warnings and compare counts with the reviewed document. Investigate unexpected changes. |
 | `ledger.ndjson` | Check the classification of headers, groups, numeric entries, referrals and blank rows against the original layout. |
 | `records.ndjson` | Sample both tables at the beginning, middle and end. Check exact fractions, headings, parent paths, date meanings and evidence locators. |
-| `NOTICE.txt` | Verify the source, retrieval date, attribution and changes against the [Register terms](https://www.legislation.gov.au/terms-of-use). Keep uncertain content local. |
+| `NOTICE.txt` | Verify the download date, source, changes and attribution against the [source-specific terms](../datasets/redistribution.md). Preserve the current [disclaimer](../../DISCLAIMER.md) with any older release. Keep uncertain content local. |
 
 ```powershell
 if (!$candidate.quality.accepted -or !$candidate.releaseId) { throw 'No accepted candidate.' }

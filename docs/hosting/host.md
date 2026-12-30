@@ -92,6 +92,25 @@ curl "http://127.0.0.1:5080/v1/datasets/au.ato.effective-life/records?q=Digital%
 
 In the local verification, the first request selected F2022C00749 and the second selected F2025L01097. The 16 September MCP result matched both REST records, their release ID and their evidence. Use the returned `source.url` to check the source text and context.
 
+## Keep the notice with the answer
+
+The CLI, REST and MCP share one response format. Show the following information alongside a value and keep it with any downstream quotation or AI-generated summary.
+
+| Response | Fields to keep |
+|---|---|
+| Search page or individual record | `attribution`, `disclaimer`, `retrievedAt`, `verifiedAt`, `releaseId`, `source`, `sourceSha256` and the matching row's evidence |
+| History or comparison | Top-level `disclaimer` and the relevant entries of `sources[]`, matched by release ID |
+| Release listing | Top-level `disclaimer` and each release's attribution and dates |
+
+`retrievedAt` is the original retrieval instant, or midnight UTC for day-precision file replay. `verifiedAt` records catalogue approval or later re-verification. Neither timestamp substitutes for the edition boundary or a row's own date. Search pages include the notice even for an empty result. A previous immutable release still displays today's disclaimer alongside its original attribution. The [reuse guide](../datasets/redistribution.md) explains which terms apply.
+
+With the [official host on port 5081](../development/local.md#7-build-the-full-history), examine the complete notice in PowerShell.
+
+```powershell
+$page = Invoke-RestMethod 'http://127.0.0.1:5081/v1/datasets/au.ato.effective-life/records?table=B&q=Escalators&asOf=2003-01-01'
+$page | Format-List releaseId, retrievedAt, verifiedAt, attribution, disclaimer
+```
+
 ## Choosing releases and pages
 
 | HTTP GET | MCP tool | Purpose |

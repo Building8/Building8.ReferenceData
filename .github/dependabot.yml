@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # Keep the central package versions and project lock files together.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      nuget-compatible:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      action-pins:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /deploy/docker
+    schedule:
+      interval: weekly
+    groups:
+      dotnet-images:
+        patterns: ["mcr.microsoft.com/dotnet/*"]
