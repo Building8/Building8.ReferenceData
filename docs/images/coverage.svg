@@ -1,41 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="292" viewBox="0 0 1120 292" role="img" aria-labelledby="title desc">
-  <title id="title">Which dates can the catalogue answer?</title>
-  <desc id="desc">Archive research starts in January 2001. Seven windows in 2002 to 2004 need consolidation. Earlier Register files from 2005 to June 2021 await review. The three validated editions start 1 July 2021.</desc>
-  <defs>
-    <pattern id="gap" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
-      <path stroke="#e9b366" stroke-width="4" d="M0 0V10"/>
-    </pattern>
-    <style>
-      text {font-family: "Segoe UI", Arial, sans-serif; fill:#ecf4fc; font-size:18px}
-      .time {font-weight:700; font-size:20px}
-      .tag {font-weight:700; font-size:15px; letter-spacing:1.8px}
-      .note {fill:#bbcfe3}
-    </style>
-  </defs>
-  <rect width="1120" height="292" rx="18" fill="#0d1b2d"/>
-  <text x="32" y="43" class="tag" style="fill:#afd0f5">HISTORICAL RESEARCH</text>
-  <text x="817" y="43" class="tag" style="fill:#83e9c8">REVIEWED EDITIONS</text>
-  <path d="M32 64H776 M32 64v9 M776 64v9" fill="none" stroke="#507396" stroke-width="2"/>
-  <path d="M817 64H1087 M817 64v9 M1087 64v9" fill="none" stroke="#60c5ac" stroke-width="2"/>
-  <text class="time" x="32" y="112">2001</text>
-  <text class="time" x="276" y="112">2002 – 2004</text>
-  <text class="time" x="546" y="112">2005 – Jun 2021</text>
-  <text class="time" x="817" y="112" style="fill:#83e9c8">From 1 Jul 2021</text>
-  <rect x="32" y="132" width="234" height="14" rx="4" fill="#87aedd"/>
-  <rect x="276" y="132" width="260" height="14" rx="4" fill="url(#gap)" stroke="#e9b366"/>
-  <rect x="546" y="132" width="230" height="14" rx="4" fill="#87aedd"/>
-  <rect x="817" y="132" width="270" height="14" rx="4" fill="#73deb9"/>
-  <text x="32" y="182">ATO schedules</text>
-  <text x="32" y="211" class="note">Register series</text>
-  <text x="32" y="235" class="note">starts in July</text>
-  <text x="276" y="182" style="fill:#ffd498">7 compilation gaps</text>
-  <text x="276" y="211" class="note">Reconcile amendments</text>
-  <text x="276" y="235" class="note">and dated schedules</text>
-  <text x="546" y="182">Register files</text>
-  <text x="546" y="211" class="note">Full schedule review</text>
-  <text x="546" y="235" class="note">still needed</text>
-  <text x="817" y="182">3 full texts checked</text>
-  <text x="817" y="211" class="note">Query after approval</text>
-  <text x="817" y="235" class="note">in your local catalogue</text>
-  <text x="1086" y="272" style="font-size:14px;fill:#9ab5d3" text-anchor="end">Periods shown at different scales</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="308" viewBox="0 0 1120 308" role="img" aria-labelledby="title desc">
+  <title id="title">32 editions from 1 January 2001</title>
+  <desc id="desc">Each tick is one edition. Nine dated ATO schedules with supporting legislation, thirteen two-volume compilations, seven single-volume texts, then three modern editions. After approval there is no gap between these periods.</desc>
+  <style>
+    text {font-family:"Segoe UI", Arial, sans-serif; font-size:18px; fill:#edf5ff}
+    .time {font-size:21px; font-weight:700}
+    .tag {font-size:15px; font-weight:700; letter-spacing:1.7px; fill:#83e9c8}
+    .note {fill:#b6cce4}
+  </style>
+  <rect width="1120" height="308" rx="18" fill="#0d1b2d"/>
+  <text x="34" y="43" class="tag">OPENDEPRECIATION   /   32 EDITIONS</text>
+  <text x="1085" y="43" text-anchor="end" class="note">One tick per edition · local approval required</text>
+  <path d="M34 66H1086" stroke="#385875"/>
+  <text class="time" x="34" y="111">Jan 2001</text>
+  <text class="time" x="302" y="111">Jan 2005</text>
+  <text class="time" x="572" y="111">Jul 2015</text>
+  <text class="time" x="840" y="111">Jul 2021 onward</text>
+  <path d="M35 143H1081" stroke="#7098bf" stroke-width="3"/>
+  <path d="M1075 135l11 8-11 8" fill="none" stroke="#83e9c8" stroke-width="3"/>
+  <g stroke-width="8" stroke-linecap="round">
+    <path d="M38 134v18 M64 134v18 M90 134v18 M115 134v18 M141 134v18 M167 134v18 M193 134v18 M218 134v18 M244 134v18" stroke="#f4c576"/>
+    <path d="M306 134v18 M323 134v18 M340 134v18 M358 134v18 M375 134v18 M392 134v18 M409 134v18 M426 134v18 M443 134v18 M461 134v18 M478 134v18 M495 134v18 M512 134v18" stroke="#98baff"/>
+    <path d="M576 134v18 M610 134v18 M645 134v18 M679 134v18 M713 134v18 M748 134v18 M782 134v18" stroke="#90d8ec"/>
+    <path d="M844 134v18 M947 134v18 M1050 134v18" stroke="#83e9c8"/>
+  </g>
+  <text x="34" y="192">9 ATO schedules</text>
+  <text x="34" y="221" class="note">Dated tables checked</text>
+  <text x="34" y="245" class="note">against amendments</text>
+  <text x="302" y="192">13 compilations</text>
+  <text x="302" y="221" class="note">Both volumes verified</text>
+  <text x="302" y="245" class="note">in reading order</text>
+  <text x="572" y="192">7 single-volume texts</text>
+  <text x="572" y="221" class="note">Includes the short</text>
+  <text x="572" y="245" class="note">April 2020 edition</text>
+  <text x="840" y="192">3 later editions</text>
+  <text x="840" y="221" class="note">New instrument from</text>
+  <text x="840" y="245" class="note">16 September 2025</text>
+  <text x="34" y="284" style="font-size:15px;fill:#98b6d3">Before 1 January 2001 · HTTP 422</text>
+  <text x="1085" y="284" text-anchor="end" style="font-size:15px;fill:#98b6d3">Periods shown at different scales</text>
 </svg>

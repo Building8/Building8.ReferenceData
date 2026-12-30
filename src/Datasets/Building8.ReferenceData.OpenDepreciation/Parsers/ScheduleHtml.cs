@@ -47,7 +47,7 @@ internal static class ScheduleHtml
 
     // A CSS superscript is significant: concatenating text nodes would read
     // e.g. 13 followed by raised 1, slash, lowered 3 as the number 131/3.
-    static string CellText(IElement cell, bool life)
+    internal static string CellText(IElement cell, bool life, bool compilation = false)
     {
         var text = new StringBuilder();
         void Append(INode node)
@@ -55,7 +55,8 @@ internal static class ScheduleHtml
             if (node is IText t) text.Append(t.Data);
             if (node is not IElement element || element.LocalName is "script" or "style") return;
             if (element.LocalName is "p" or "br" && text.Length > 0) text.Append(' ');
-            if (life && (element.LocalName == "sup" ||
+            if ((life || compilation && text.Length > 0 && char.IsAsciiDigit(text[^1])) &&
+                (element.LocalName == "sup" || compilation && CompilationParser.RaisedNumerator(element) ||
                 Whitespace.Replace(element.GetAttribute("style") ?? "", "").Contains("vertical-align:super",
                     StringComparison.OrdinalIgnoreCase))) text.Append(' ');
             foreach (var child in element.ChildNodes) Append(child);
@@ -64,7 +65,7 @@ internal static class ScheduleHtml
         return text.ToString();
     }
 
-    public static List<PhysicalRow> Read(IDocument document, List<Diagnostic> diagnostics, CancellationToken token)
+    public static List<PhysicalRow> Read(IDocument document, List<Diagnostic> diagnostics, CancellationToken token, bool compilation = false)
     {
         List<PhysicalRow> rows = [];
         string? section = null;
@@ -75,6 +76,9 @@ internal static class ScheduleHtml
             if (block is not IHtmlTableElement table)
             {
                 string line = Clean(block.TextContent);
+                // Early endnotes quote proposed amendments, including entire replacement tables.
+                if (compilation && line.StartsWith("Notes to the Income Tax", StringComparison.OrdinalIgnoreCase))
+                    break;
                 if (line.StartsWith("Endnotes", StringComparison.OrdinalIgnoreCase) ||
                     line.StartsWith("Schedule ", StringComparison.OrdinalIgnoreCase))
                     section = null;
@@ -92,8 +96,12 @@ internal static class ScheduleHtml
             {
                 token.ThrowIfCancellationRequested();
                 var cells = tr.Children.OfType<IHtmlTableCellElement>().ToArray();
-                string[] raw = cells.Select((cell, i) => CellText(cell, i == 1)).ToArray();
-                rows.Add(new(section, index, ++number, raw, Indent(cells.FirstOrDefault(), raw.FirstOrDefault() ?? ""),
+                if (compilation) cells = CompilationParser.RemoveSpacers(cells);
+                string[] raw = cells.Select((cell, i) => CellText(cell, i == 1, compilation && i <= 1)).ToArray();
+                var first = cells.FirstOrDefault();
+                var indent = Indent(first, raw.FirstOrDefault() ?? "");
+                if (compilation && first != null) indent = CompilationParser.Depth(first, indent);
+                rows.Add(new(section, index, ++number, raw, indent,
                     cells.Any(c => c.RowSpan != 1) || cells.Skip(4).Any(c => !string.IsNullOrWhiteSpace(c.TextContent))));
             }
         }

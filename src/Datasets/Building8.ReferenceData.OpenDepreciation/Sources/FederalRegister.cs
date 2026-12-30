@@ -66,6 +66,13 @@ public static partial class FederalRegister
     /// <returns>Attribution, source and licence links, extraction notes and the reference-data disclaimer.</returns>
     public static string Attribution(SourceEdition edition, DateTimeOffset downloadedAt)
     {
+        if (HistoricalSchedules.Reviews.TryGetValue(edition.SourceId, out var review))
+            return HistoricalSchedules.Notice(review, downloadedAt);
+        return RegisterNotice(edition, downloadedAt);
+    }
+
+    internal static string RegisterNotice(SourceEdition edition, DateTimeOffset downloadedAt)
+    {
         var date = TimeZoneInfo.ConvertTime(downloadedAt, TimeZoneInfo.FindSystemTimeZoneById("Australia/Sydney"))
             .ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
         return $"Based on content from the Federal Register of Legislation at {date}. " +
@@ -145,15 +152,45 @@ public static partial class FederalRegister
         $"documents/find(registerId='{part.RegisterId}',type='Primary',format='Epub',uniqueTypeNumber={part.UniqueTypeNumber},volumeNumber={part.VolumeNumber},rectificationVersionNumber={part.RectificationVersionNumber})");
 
     // Get the publisher's file listing. Never extract an archive or follow a path from it.
-    static async Task CheckDocumentPartsAsync(SourceEdition edition, Part part, CancellationToken token)
+    static async Task CheckDocumentPartsAsync(SourceEdition edition, Part part, CancellationToken token,
+        string[]? expected = null)
     {
         var key = FormattableString.Invariant(
             $"titleid='{part.TitleId}',start={part.Start:s},retrospectivestart={part.RetrospectiveStart:s},rectificationversionnumber={part.RectificationVersionNumber},type='Primary',uniqueTypeNumber={part.UniqueTypeNumber},volumeNumber={part.VolumeNumber},format='Epub'");
         var response = await RegisterHttp.ReadAsync(new($"{Api}documents({key})/getzipitems"), null, 64 * 1024, token);
         var files = JsonSerializer.Deserialize<string[]>(response!.Bytes) ?? [];
         var parts = files.Where(path => Path.GetExtension(path).ToLowerInvariant() is ".html" or ".xhtml" or ".htm").ToArray();
-        if (parts.Length != 1 || !edition.Url.EndsWith("/epub/" + parts[0], StringComparison.Ordinal))
+        expected ??= [edition.Url];
+        if (parts.Length != expected.Length ||
+            expected.Any(url => parts.Count(path => url.EndsWith("/epub/" + path, StringComparison.Ordinal)) != 1))
             throw new InvalidDataException("Unexpected EPUB parts. Review the complete document set and reading order.");
+    }
+
+    // A historical as-made instrument may commence weeks after registration.
+    // Compare its version metadata separately from the reviewed commencement.
+    internal static async Task VerifyCompilationAsync(HistoricalSchedules.Review review, CancellationToken token)
+    {
+        var source = review.Source;
+        string filter = $"registerId eq '{source.SourceId}'";
+        var versions = await ReadPages<Version>("Versions", filter,
+            "titleId,registerId,start,end,registeredAt,compilationNumber,isCurrent,isLatest,status", token);
+        var start = source.Edition == "asMade" ? source.RegisteredOn : source.From;
+        if (versions.Count != 1 || versions[0] is not { Status: "InForce", RegisteredAt: { } reg, End: { } end } v ||
+            v.TitleId != source.SeriesId || v.RegisterId != source.SourceId ||
+            DateOnly.FromDateTime(reg) != source.RegisteredOn || DateOnly.FromDateTime(v.Start) != start ||
+            DateOnly.FromDateTime(end) != source.ToExclusive)
+            throw new InvalidDataException($"Historical metadata changed for {source.SourceId}.");
+        var parts = await ReadPages<Part>("Documents", filter + " and type eq 'Primary' and format eq 'Epub'",
+            "registerId,titleId,start,retrospectiveStart,volumeNumber,uniqueTypeNumber,rectificationVersionNumber", token);
+        var latest = parts.MaxBy(part => part.RectificationVersionNumber);
+        if (latest == null || latest.TitleId != source.SeriesId || latest.Start != v.Start ||
+            parts.Any(p => p.VolumeNumber != latest.VolumeNumber || p.UniqueTypeNumber != latest.UniqueTypeNumber))
+            throw new InvalidDataException($"Unexpected document set for {source.SourceId}.");
+        var rectification = latest.RectificationVersionNumber == 0 ? "original" :
+            latest.RectificationVersionNumber.ToString(CultureInfo.InvariantCulture);
+        if (!source.Url.Contains("/text/" + rectification + "/epub/", StringComparison.Ordinal))
+            throw new InvalidDataException($"Changed rectification for {source.SourceId}.");
+        await CheckDocumentPartsAsync(source, latest, token, review.Files.Select(f => f.Url).ToArray());
     }
 
     static async Task<List<T>> ReadPages<T>(string entity, string filter, string fields, CancellationToken token)

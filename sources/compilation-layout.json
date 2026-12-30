@@ -1,0 +1,279 @@
+[
+  {
+    "reason": "Five solid fuel components belong under Solid Fuels. Compare F2009C00132, 55:26–31.",
+    "indents": [4, 4, 4, 4, 4],
+    "positions": {
+      "F2009C00075": "18:26", "F2009C00076": "20:26", "F2009C00099": "24:26"
+    }
+  },
+  {
+    "reason": "Power Generators groups cogeneration through wind, before the civil works heading. Compare F2009C00132, 55:32–110.",
+    "indents": [1],
+    "positions": {
+      "F2009C00075": "18:31", "F2009C00076": "20:31", "F2009C00099": "24:31"
+    }
+  },
+  {
+    "reason": "Civil works is a sibling of Power Generators. Compare F2009C00132, 55:110.",
+    "indents": [1],
+    "positions": {
+      "F2009C00075": "18:109", "F2009C00076": "20:109", "F2009C00099": "24:109"
+    }
+  },
+  {
+    "reason": "Workshop machinery sits beside civil works. Compare F2009C00132, 55:117.",
+    "indents": [1],
+    "positions": {
+      "F2009C00075": "18:116", "F2009C00076": "20:116", "F2009C00099": "24:116"
+    }
+  },
+  {
+    "reason": "Three haul categories qualify the freight trackwork heading. Compare F2009C00132, 76:12–16.",
+    "indents": [3, 3, 3],
+    "positions": {
+      "F2009C00075": "86:12", "F2009C00076": "88:12", "F2009C00099": "96:12"
+    }
+  },
+  {
+    "reason": "Bulk freight wagons group two materials, other types and tank cars. Compare F2009C00132, 76:31–42.",
+    "indents": [2, 3, 3, 2, 3, 3, 3, 3, 3, 2, 1],
+    "positions": {
+      "F2009C00075": "86:31", "F2009C00076": "88:31", "F2009C00099": "96:31"
+    }
+  },
+  {
+    "reason": "Galvanised components and installed plant belong under the same bin heading. Compare F2013C00448, 34:4–6.",
+    "indents": [2],
+    "positions": {
+      "F2009C00075": "39:5", "F2009C00076": "41:5", "F2009C00099": "45:5",
+      "F2009C00132": "18:5", "F2009C00141": "21:5", "F2009C00161": "25:5",
+      "F2009C00180": "28:5", "F2009C00392": "28:5", "F2010C00429": "28:5",
+      "F2011C00437": "28:5", "F2012C00414": "32:5"
+    }
+  },
+  {
+    "reason": "The microphone heading groups four microphone rows. Compare F2015L00798, 132:30–34.",
+    "indents": [0],
+    "positions": {
+      "F2009C00076": "17:71", "F2009C00099": "20:29", "F2009C00132": "85:30",
+      "F2009C00141": "88:30", "F2009C00161": "93:30", "F2009C00180": "99:30",
+      "F2009C00392": "105:30", "F2010C00429": "108:30", "F2011C00437": "119:30",
+      "F2012C00414": "126:30", "F2013C00448": "131:30", "F2014C00867": "137:30"
+    }
+  },
+  {
+    "reason": "Factory building belongs under Buildings. Compare F2009C00099, 45:55–58.",
+    "indents": [2],
+    "positions": {
+      "F2009C00132": "19:5", "F2009C00141": "22:5", "F2009C00161": "26:5",
+      "F2009C00180": "29:5", "F2009C00392": "29:5", "F2010C00429": "29:5",
+      "F2011C00437": "29:5", "F2012C00414": "33:5", "F2013C00448": "35:5",
+      "F2014C00867": "35:5"
+    }
+  },
+  {
+    "reason": "Jet spray equipment belongs under parasite control. Compare F2009C00141, 3:211–212.",
+    "indents": [2],
+    "positions": {
+      "F2009C00132": "5:39"
+    }
+  },
+  {
+    "reason": "Permanent and portable yards are siblings. Compare F2009C00141, 3:220–222.",
+    "indents": [2, 2],
+    "positions": {
+      "F2009C00132": "5:48"
+    }
+  },
+  {
+    "reason": "Woolshed equipment shares the woolshed heading. Compare F2009C00141, 3:223–230.",
+    "indents": [2, 2, 2, 2, 2, 2, 2],
+    "positions": {
+      "F2009C00132": "5:51"
+    }
+  },
+  {
+    "reason": "The two drive-in rows follow sound transmission equipment. Compare F2009C00099, 18:8–11 and F2015L00798, 130:9–12.",
+    "indents": [1, 1],
+    "positions": {
+      "F2009C00132": "83:11", "F2009C00141": "86:11", "F2009C00161": "91:11",
+      "F2009C00180": "97:11", "F2009C00392": "103:11", "F2010C00429": "106:11",
+      "F2011C00437": "117:11", "F2012C00414": "124:11", "F2013C00448": "129:11",
+      "F2014C00867": "135:11"
+    }
+  },
+  {
+    "reason": "Down hole and airborne geophysical headings are siblings. Compare F2009C00161, 23:7–13.",
+    "indents": [2],
+    "positions": {
+      "F2009C00141": "19:10"
+    }
+  },
+  {
+    "reason": "General assets groups bins through slashers. Compare F2011C00437, 7:9–17.",
+    "indents": [0],
+    "positions": {
+      "F2009C00161": "6:9", "F2009C00180": "7:9", "F2009C00392": "7:9",
+      "F2010C00429": "7:9"
+    }
+  },
+  {
+    "reason": "Labelling applicators and guns are siblings. Compare F2015L00798, 2:41–43.",
+    "indents": [2],
+    "positions": {
+      "F2009C00180": "2:42", "F2009C00392": "2:42", "F2010C00429": "2:42",
+      "F2011C00437": "2:42", "F2012C00414": "2:42", "F2013C00448": "2:42",
+      "F2014C00867": "2:42"
+    }
+  },
+  {
+    "reason": "Scraping conveyor systems sit beside cullet crushers. Compare F2015L00798, 70:13–18.",
+    "indents": [3],
+    "positions": {
+      "F2009C00180": "56:16", "F2009C00392": "59:16", "F2010C00429": "60:16",
+      "F2011C00437": "62:16", "F2012C00414": "67:16", "F2013C00448": "71:16",
+      "F2014C00867": "72:16"
+    }
+  },
+  {
+    "reason": "The clean-in-place and control systems follow barley handling as sibling groups. Compare F2015L00798, 38:17–20.",
+    "indents": [1, 1],
+    "positions": {
+      "F2009C00180": "31:18", "F2009C00392": "32:18", "F2010C00429": "32:18",
+      "F2011C00437": "32:18", "F2012C00414": "36:18", "F2013C00448": "38:18",
+      "F2014C00867": "38:18"
+    }
+  },
+  {
+    "reason": "The vessel referral belongs under Fishing plant with holding baskets and nets. Compare F2015L00798, 19:3–6.",
+    "indents": [1],
+    "positions": {
+      "F2009C00392": "15:4", "F2010C00429": "15:4", "F2011C00437": "15:4",
+      "F2012C00414": "19:4", "F2013C00448": "19:4", "F2014C00867": "19:4"
+    }
+  },
+  {
+    "reason": "Infrastructure groups include tramway communications, electrification, signalling, trackwork and maintenance. Compare F2015L00798, 119:3–26.",
+    "indents": [1, 2, 2, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1, 1, 2, 2, 2, 2, 2, 1, 2],
+    "positions": {
+      "F2010C00429": "96:4", "F2011C00437": "105:4", "F2012C00414": "112:4",
+      "F2013C00448": "116:4", "F2014C00867": "122:4"
+    }
+  },
+  {
+    "reason": "Blowers and compressors are siblings of freezers under customer assets. Compare F2015L00798, 62:100–103.",
+    "indents": [2],
+    "positions": {
+      "F2011C00437": "56:101", "F2012C00414": "61:101", "F2013C00448": "64:102",
+      "F2014C00867": "64:102"
+    }
+  },
+  {
+    "reason": "The processing group alongside pre-processing belongs under frozen potato product manufacturing. Compare F2015L00798, 45:87–117.",
+    "indents": [2, 3, 3, 3, 3, 4, 4, 3, 3, 3, 4, 4, 3, 3, 3, 3, 3, 3, 3],
+    "positions": {
+      "F2012C00414": "43:98", "F2013C00448": "45:98", "F2014C00867": "45:98"
+    }
+  },
+  {
+    "reason": "Silos belong beside storage tanks, outside Pumps. Compare F2015L00798, 44:124–128.",
+    "indents": [2],
+    "positions": {
+      "F2013C00448": "44:127", "F2014C00867": "44:127"
+    }
+  },
+  {
+    "reason": "The ammonia referral belongs beside acetylene and argon groups. Compare F2015L00798, 62:25–26.",
+    "indents": [1],
+    "positions": {
+      "F2013C00448": "64:25", "F2014C00867": "64:25"
+    }
+  },
+  {
+    "reason": "Bottling, bagging and carton machinery all belong to packaging. Compare F2014C00867, 42:123–130.",
+    "indents": [3],
+    "positions": {
+      "F2015L00798": "42:125"
+    }
+  },
+  {
+    "reason": "Imaging systems belong beside intensifiers under angiography. Compare F2022C00749, 185:5–8.",
+    "indents": [2],
+    "positions": {
+      "F2015L00798": "156:6", "F2016C00690": "157:6", "F2017C00490": "159:6",
+      "F2018C00408": "162:6", "F2019C00589": "163:6", "F2020C00333": "163:6",
+      "F2020C00565": "165:6"
+    }
+  },
+  {
+    "reason": "General and self-propelled equipment belong under chemical spraying. Compare F2015L00798, 3:8–10.",
+    "indents": [2],
+    "positions": {
+      "F2016C00690": "3:9", "F2017C00490": "3:9", "F2018C00408": "3:9",
+      "F2019C00589": "3:9", "F2020C00333": "3:9", "F2020C00565": "3:9"
+    }
+  },
+  {
+    "reason": "Bottling groups three machines within packaging. Compare F2014C00867, 42:123–130.",
+    "indents": [2],
+    "positions": {
+      "F2016C00690": "43:125", "F2017C00490": "44:125", "F2018C00408": "44:125",
+      "F2019C00589": "44:125", "F2020C00333": "44:125", "F2020C00565": "44:125"
+    }
+  },
+  {
+    "reason": "Rotary vehicles sit between tripods and wind machines under support equipment. Compare F2015L00798, 147:24–27.",
+    "indents": [1],
+    "positions": {
+      "F2016C00690": "148:26", "F2017C00490": "150:26", "F2018C00408": "153:26",
+      "F2019C00589": "154:26", "F2020C00333": "154:26", "F2020C00565": "156:26"
+    }
+  },
+  {
+    "reason": "Cow comfort systems group brushes and mats. Compare F2022C00749, 13:66–68.",
+    "indents": [1],
+    "positions": {
+      "F2017C00490": "13:66", "F2018C00408": "13:66", "F2019C00589": "13:66",
+      "F2020C00333": "13:66", "F2020C00565": "13:66"
+    }
+  },
+  {
+    "reason": "Laboratory equipment groups a general referral beside penetrometers. Compare F2022C00749, 41:34–36.",
+    "indents": [1, 2],
+    "positions": {
+      "F2018C00408": "37:34", "F2019C00589": "37:34", "F2020C00333": "37:34",
+      "F2020C00565": "37:34"
+    }
+  },
+  {
+    "reason": "Filling and sealing equipment groups canning, capping and filling before packaging begins.",
+    "indents": [1],
+    "positions": {
+      "F2018C00408": "38:143", "F2019C00589": "38:143", "F2020C00333": "38:143",
+      "F2020C00565": "38:143"
+    }
+  },
+  {
+    "reason": "Automatic and manual fillers are siblings. Compare F2022C00749, 54:11–13.",
+    "indents": [2],
+    "positions": {
+      "F2018C00408": "50:12", "F2019C00589": "50:12", "F2020C00333": "50:12",
+      "F2020C00565": "50:12"
+    }
+  },
+  {
+    "reason": "The CCTV referral belongs beside chillers and scales under Support assets. Compare F2022C00749, 54:20–26.",
+    "indents": [1],
+    "positions": {
+      "F2018C00408": "50:24", "F2019C00589": "50:24", "F2020C00333": "50:24",
+      "F2020C00565": "50:24"
+    }
+  },
+  {
+    "reason": "Coin and note counters sit beside safes in the cash-handling group. Compare F2022C00749, 136:47–50.",
+    "indents": [2, 2],
+    "positions": {
+      "F2020C00565": "116:48"
+    }
+  }
+]

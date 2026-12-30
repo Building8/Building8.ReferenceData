@@ -121,7 +121,11 @@ public static class Changes
             throw new QueryException("Cannot compare releases across datasets.");
         var left = before.Records.ToDictionary(r => r.Id);
         var right = after.Records.ToDictionary(r => r.Id);
-        var added = right.Values.Where(r => !left.ContainsKey(r.Id)).ToArray();
+        // Precompute each added label and payload once, even for comparisons
+        // across distant editions that share only a small subset of their keys.
+        var added = right.Values.Where(r => !left.ContainsKey(r.Id))
+            .Select(r => new Suggestion(r.Id, r.RecordType, r.Label, r.Label.Split(' '), r.Data.GetRawText()))
+            .ToLookup(r => r.RecordType);
         var changes = new List<Change>();
         foreach (var id in left.Keys.Union(right.Keys).Order(StringComparer.Ordinal))
         {
@@ -132,7 +136,7 @@ public static class Changes
             if (a == null || b == null)
             {
                 // Suggestions are never an identity join. Retain every unmatched row.
-                string[] candidates = b == null ? Candidates(a!, added) : [];
+                string[] candidates = b == null ? Candidates(a!, added[type], token) : [];
                 changes.Add(new(id, type, a == null ? "added" : "absent", a, b, [], [], false, false, candidates));
                 continue;
             }
@@ -157,17 +161,27 @@ public static class Changes
             before.ReleaseId != after.ReleaseId && before.Source.SourceId == after.Source.SourceId, after.Source);
     }
 
-    private static string[] Candidates(DataRecord row, DataRecord[] added)
+    private sealed record Suggestion(string Id, string RecordType, string Label, string[] Words, string Payload);
+
+    private static string[] Candidates(DataRecord row, IEnumerable<Suggestion> added, CancellationToken token)
     {
         var words = row.Label.Split([' ', '-', ',', '(', ')'], StringSplitOptions.RemoveEmptyEntries)
             .Where(w => w.Length > 3).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return added.Where(r => r.RecordType == row.RecordType && (r.Label.Equals(row.Label, StringComparison.OrdinalIgnoreCase)
-            || r.Label.Split(' ').Any(words.Contains) || r.Data.GetRawText().Contains(row.Label, StringComparison.OrdinalIgnoreCase)))
-            .Take(10).Select(r => r.Id).ToArray();
+        List<string> candidates = [];
+        foreach (var item in added)
+        {
+            token.ThrowIfCancellationRequested();
+            if (item.Label.Equals(row.Label, StringComparison.OrdinalIgnoreCase) || words.Overlaps(item.Words)
+                || item.Payload.Contains(row.Label, StringComparison.OrdinalIgnoreCase))
+                candidates.Add(item.Id);
+            if (candidates.Count == 10) break;
+        }
+        return [.. candidates];
     }
 
     internal static bool SameValue(IReferenceDataset adapter, DataRecord a, DataRecord b) =>
-        Differences(adapter, a, b).Fields.Count == 0;
+        a.RecordType == b.RecordType && a.SchemaVersion == b.SchemaVersion && a.Label == b.Label &&
+        (JsonElement.DeepEquals(a.Data, b.Data) || Differences(adapter, a, b).Fields.Count == 0);
 
     private static (List<string> Fields, List<string> Annotations) Differences(IReferenceDataset adapter, DataRecord a, DataRecord b)
     {

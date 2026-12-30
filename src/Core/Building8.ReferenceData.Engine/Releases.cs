@@ -119,7 +119,7 @@ public sealed partial class Catalogue
         var descriptor = new Descriptor(dataset, definition.Synthetic, source, hash, definition.AdapterVersion,
             definition.Types.ToDictionary(t => t.RecordType, t => t.SchemaVersion), Files.HashJson(schemas),
             Files.Hash(Output("mappings.json")), Files.Hash(Output("records.ndjson")), counts, supersedes, reason,
-            definition.ReviewDigest);
+            adapter.ReviewDigestFor(source));
         var id = Files.HashJson(descriptor);
         var target = Candidate(id);
         var existing = Directory.Exists(Release(id)) ? Release(id) : target;

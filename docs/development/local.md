@@ -112,7 +112,7 @@ Open the printed `catalogue.sqlite` path read-only and try the [SQLite queries](
 
 ## 6. Import and serve an official edition
 
-Check the [historical coverage guide](../datasets/historical-sources.md) first if you need a date before July 2021. `dotnet $cli discover --history` inventories the Register, including missing compilations. It leaves the local store untouched.
+For every edition from January 2001 onward, **skip to [step 7](#7-build-the-full-history)**. This shorter route installs a single official edition. `dotnet $cli discover --history` inventories the Register, including missing compilations. It leaves the local store untouched.
 
 This optional part contacts the Federal Register of Legislation and writes to a separate **local** store. The reviewed inputs are HTML editions. No official catalogue ships in the checkout. Use the same PowerShell session as step 5 or repeat the two DLL assignments. Omit `--sample` throughout.
 
@@ -155,6 +155,69 @@ dotnet $hostDll --root $store --urls http://127.0.0.1:5081
 ```
 
 Open [the 2025 press entry](http://127.0.0.1:5081/v1/datasets/au.ato.effective-life/records?industry=13510&q=Hat%20pressing%20machines&asOf=2025-09-16). With all three editions, compare the poker/gaming machine entries on [30 June 2022](http://127.0.0.1:5081/v1/datasets/au.ato.effective-life/records?table=A&industry=92010&q=Poker%2Fgaming&asOf=2022-06-30) and [1 July 2022](http://127.0.0.1:5081/v1/datasets/au.ato.effective-life/records?table=A&industry=92010&q=Poker%2Fgaming&asOf=2022-07-01). Check both the industry and the exact label. The [historical check](../datasets/open-depreciation.md#verify-the-2022-change-of-scope) explains the referral and how to test the API against SQLite. Press **Ctrl+C** to stop.
+
+## 7. Build the full history
+
+Use **PowerShell 7** at the solution root after [step 5](#5-build-test-and-use-the-cli). Skip the single-edition exercise or use the same official store if you already did it. Stop the local host first. This downloads 49 distinct public HTML documents from the ATO and the Federal Register, some used in multiple periods. Allow about 10–20 minutes, several GB of local disk and a stable connection. The downloader spaces out website requests. Keep one importer running at a time.
+
+### Stage all editions
+
+```powershell
+$cli = 'src/Tools/Building8.ReferenceData.Cli/bin/Release/net10.0/Building8.ReferenceData.Cli.dll'
+$hostDll = 'src/Hosting/Building8.ReferenceData.Host/bin/Release/net10.0/Building8.ReferenceData.Host.dll'
+$store = 'artifacts/government'
+dotnet $cli history-sources | ConvertFrom-Json | ForEach-Object { $_ } |
+    Format-Table sourceId, from, toExclusive, files
+$batch = dotnet $cli stage-history --root $store | ConvertFrom-Json
+if ($LASTEXITCODE -or !$batch.plan -or $batch.editions.Count -ne 32) { throw 'Incomplete stage. Do not promote.' }
+$batch.plan
+$batch.editions | Format-Table sourceId, counts, advisories
+```
+
+Expect progress from `[1/32]` to `[32/32]`. Save the printed plan path. To resume in another terminal set `$plan` to that exact path and repeat the first three assignments above. If the check fails, use the [runbook](runbook.md#batch-replay-and-recovery). Never substitute a missing volume, change a hash to silence an error or promote a partial plan.
+
+### Inspect the staged results
+
+Read the [history and source decisions](../datasets/historical-sources.md#how-the-import-reconstructs-a-period). The first edition has 982 lives, the last 7,430. The reports identify referrals, printed anomalies and layout decisions. Check the notices and ledger before approval. Already approved entries live under `releases`. Compare the [recorded release IDs](../datasets/history-audit.json) before you promote. A local revision ID can differ because it also reflects approval times.
+
+```powershell
+$plan = $batch.plan
+$entries = Get-Content -Raw -LiteralPath $plan | ConvertFrom-Json
+$expected = (Get-Content -Raw docs/datasets/history-audit.json | ConvertFrom-Json).editions
+if (Compare-Object $expected $entries -Property sourceId, releaseId -SyncWindow 0) {
+    throw 'The plan differs from the recorded review. Inspect the source and release IDs.'
+}
+foreach ($entry in $entries) {
+    $id = $entry.releaseId
+    $folder = Join-Path $store "staging/$id"
+    if (!(Test-Path $folder)) { $folder = Join-Path $store "releases/$id" }
+    $quality = Get-Content -Raw "$folder/quality.json" | ConvertFrom-Json
+    if (!$quality.accepted) { throw "Blocked $id" }
+    $entry.sourceId
+    $quality.diagnostics | Format-Table code, message -Wrap
+    if ($entry.sourceId -eq 'TR200018C5') {
+        Get-Content "$folder/NOTICE.txt"
+        Get-Content "$folder/ledger.ndjson" | Select-String 'Escalators'
+    }
+}
+```
+
+### Approve and verify
+
+When satisfied with the review, activate the exact plan. A successful operation prints a revision ID and `editions` equal to 32. The old catalogue stays active until validation and indexing finish. Run the optional local integration checks with the server stopped. They start their own temporary listener.
+
+```powershell
+dotnet $cli promote-history --root $store --plan $plan
+if ($LASTEXITCODE) { throw 'Activation failed. Check status and the runbook.' }
+(dotnet $cli status --root $store | ConvertFrom-Json).database
+$env:REFERENCE_CATALOGUE = (Resolve-Path $store).Path
+dotnet test tests/Building8.ReferenceData.Integration.Tests -c Release --no-restore -p:VerifyHistoricalCatalogue=true --filter Category=OfficialCatalogue
+if ($LASTEXITCODE) { throw 'Historical checks failed.' }
+dotnet build Building8.ReferenceData.slnx -c Release --no-restore
+dotnet $hostDll --root $store --urls http://127.0.0.1:5081
+```
+
+Visit [31 December 2002](http://127.0.0.1:5081/v1/datasets/au.ato.effective-life/records?table=B&q=Escalators&asOf=2002-12-31) and [1 January 2003](http://127.0.0.1:5081/v1/datasets/au.ato.effective-life/records?table=B&q=Escalators&asOf=2003-01-01). Expect `50/3` then `20/1` years for the same escalator record. In terminal 2 run the [asset register example](../examples/asset-register.md). Press **Ctrl+C** in terminal 1 to stop. On later visits only the three assignments and the `dotnet $hostDll` command are needed.
 
 ## When something goes wrong
 

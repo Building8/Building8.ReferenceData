@@ -5,6 +5,7 @@
   <ItemGroup>
     <Compile Remove="RegisterTests.cs" Condition="'$(VerifyRegister)' != 'true'" />
     <Compile Remove="ArchiveTests.cs" Condition="'$(VerifyArchive)' != 'true'" />
+    <Compile Remove="CompilationAuditTests.cs" Condition="'$(VerifyCompilations)' != 'true'" />
     <ProjectReference Include="../../src/Datasets/Building8.ReferenceData.OpenDepreciation/Building8.ReferenceData.OpenDepreciation.csproj" />
     <ProjectReference Include="../../src/Core/Building8.ReferenceData.Engine/Building8.ReferenceData.Engine.csproj" />
     <Using Include="Xunit" />

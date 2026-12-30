@@ -21,49 +21,71 @@ public static class History
     /// <param name="now">Instant used to compute the current calendar day separately for each dataset.</param>
     /// <returns>Value periods with exclusive ends. A gap or reappearance begins a new period.</returns>
     /// <exception cref="InvalidDataException">Selected editions have ambiguous, overlapping or empty coverage.</exception>
-    public static Observation[] Build(IEnumerable<Snapshot> snapshots, DateTimeOffset now)
+    public static Observation[] Build(IEnumerable<Snapshot> snapshots, DateTimeOffset now) =>
+        Build(snapshots, now, CancellationToken.None);
+
+    internal static Observation[] Build(IEnumerable<Snapshot> snapshots, DateTimeOffset now, CancellationToken token)
     {
-        var observations = new List<Observation>();
+        var observations = new List<Period>();
         foreach (var group in snapshots.Where(s => s.Selected).GroupBy(x => x.Adapter.Definition.Id))
         {
             var editions = group.OrderBy(x => x.Source.From).ToArray();
             var seen = new HashSet<string>();
-            var open = new Dictionary<string,int>();
+            var open = new Dictionary<string,Period>();
             for (var i = 0; i < editions.Length; i++)
             {
+                token.ThrowIfCancellationRequested();
                 var snapshot = editions[i];
                 var from = snapshot.Source.From;
                 var end = End(snapshot.Source, editions.ElementAtOrDefault(i + 1)?.Source);
                 if (end <= from) throw new InvalidDataException("Ambiguous or empty source coverage.");
                 var today = LocalDate(snapshot.Adapter, now);
                 var current = from <= today && (end == null || today < end);
-                var next = new Dictionary<string,int>();
+                var next = new Dictionary<string,Period>(snapshot.Records.Length);
                 foreach (var row in snapshot.Records)
                 {
+                    token.ThrowIfCancellationRequested();
                     var kind = seen.Add(row.Id) ? "added" : "reappeared";
-                    if (open.TryGetValue(row.Id, out var index) && observations[index].ObservedToExclusive == from)
+                    if (open.TryGetValue(row.Id, out var old) && old.End == from)
                     {
-                        var old = observations[index];
                         if (Changes.SameValue(snapshot.Adapter, old.Record, row))
                         {
-                            observations[index] = old with
-                            {
-                                IsCurrent = old.IsCurrent || current, ObservedToExclusive = end,
-                                ReleaseIds = [.. old.ReleaseIds, snapshot.ReleaseId],
-                                Evidence = [.. old.Evidence, .. row.Evidence]
-                            };
-                            next[row.Id] = index;
+                            old.Append(snapshot.ReleaseId, end, current, row.Evidence);
+                            next.Add(row.Id, old);
                             continue;
                         }
                         kind = "modified";
                     }
-                    next.Add(row.Id, observations.Count);
-                    observations.Add(new(row.Id, from, end, current, kind, row, [snapshot.ReleaseId], row.Evidence));
+                    var period = new Period(from, kind, row);
+                    period.Append(snapshot.ReleaseId, end, current, row.Evidence);
+                    next.Add(row.Id, period);
+                    observations.Add(period);
                 }
                 open = next;
             }
         }
-        return [.. observations];
+        return observations.Select(p => p.Finish()).ToArray();
+    }
+
+    // An unchanged value can span decades. Grow its supporting evidence in one
+    // buffer rather than copying every earlier release and locator on each append.
+    private sealed class Period(DateOnly from, string kind, DataRecord record)
+    {
+        private readonly List<string> releases = [];
+        private readonly List<Evidence> evidence = [];
+        private bool isCurrent;
+        public DataRecord Record => record;
+        public DateOnly? End { get; private set; }
+
+        public void Append(string releaseId, DateOnly? end, bool current, Evidence[] sourceEvidence)
+        {
+            releases.Add(releaseId);
+            evidence.AddRange(sourceEvidence);
+            End = end;
+            isCurrent |= current;
+        }
+
+        public Observation Finish() => new(record.Id, from, End, isCurrent, kind, record, [.. releases], [.. evidence]);
     }
 
     /// <summary>Resolves an instant to a calendar day in the dataset's declared time zone.</summary>

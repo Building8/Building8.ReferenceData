@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
+    <DefineConstants Condition="'$(VerifyHistoricalCatalogue)' == 'true'">$(DefineConstants);VERIFY_HISTORICAL_CATALOGUE</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="OfficialCatalogueTests.cs" Condition="'$(VerifyOfficialCatalogue)' != 'true'" />
+    <Compile Remove="OfficialCatalogueTests.cs" Condition="'$(VerifyOfficialCatalogue)' != 'true' and '$(VerifyHistoricalCatalogue)' != 'true'" />
     <ProjectReference Include="../../src/Hosting/Building8.ReferenceData.Host/Building8.ReferenceData.Host.csproj" />
     <ProjectReference Include="../../src/Tools/Building8.ReferenceData.Cli/Building8.ReferenceData.Cli.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />

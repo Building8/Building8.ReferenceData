@@ -1,0 +1,294 @@
+{
+  "dataset": "au.ato.effective-life",
+  "checkedOn": "2026-12-30",
+  "editions": [
+    {
+      "sourceId": "TR200018C0",
+      "from": "2001-01-01",
+      "toExclusive": "2001-07-01",
+      "ledgerRows": 1247,
+      "effectiveLife": 982,
+      "crossReference": 0,
+      "releaseId": "bfc0ab80d81247caa2c7c20fed58760bcab4e35deb89f08c82341d75cf07d0d3"
+    },
+    {
+      "sourceId": "TR200018C2",
+      "from": "2001-07-01",
+      "toExclusive": "2002-01-01",
+      "ledgerRows": 1268,
+      "effectiveLife": 995,
+      "crossReference": 2,
+      "releaseId": "d21a0f8401cf9fe89ce931d4efc9dc250806d0afb8863eac2757dd150b8f9685"
+    },
+    {
+      "sourceId": "TR200018C3",
+      "from": "2002-01-01",
+      "toExclusive": "2002-07-01",
+      "ledgerRows": 1451,
+      "effectiveLife": 1140,
+      "crossReference": 4,
+      "releaseId": "8d5a4c6ea5939ed77791f1c2a7d1f11a6fa9013ab2b6d2e46302f778be696a77"
+    },
+    {
+      "sourceId": "TR200018C4",
+      "from": "2002-07-01",
+      "toExclusive": "2003-01-01",
+      "ledgerRows": 1828,
+      "effectiveLife": 1354,
+      "crossReference": 10,
+      "releaseId": "b355d856561faf5ab6c061defb6584c9e6cb86a99db3e2760d9bfceda78f4a12"
+    },
+    {
+      "sourceId": "TR200018C5",
+      "from": "2003-01-01",
+      "toExclusive": "2003-07-01",
+      "ledgerRows": 1979,
+      "effectiveLife": 1474,
+      "crossReference": 10,
+      "releaseId": "25965ffd766f2e541bd3e3a7b881acda1df187581271a5b915aaab43814a3658"
+    },
+    {
+      "sourceId": "TR200018C6",
+      "from": "2003-07-01",
+      "toExclusive": "2004-01-01",
+      "ledgerRows": 2129,
+      "effectiveLife": 1678,
+      "crossReference": 12,
+      "releaseId": "04deb812a987e8469d0eab74efb9f069f31c816dbf026f679a50aa0531527785"
+    },
+    {
+      "sourceId": "TR200018C7",
+      "from": "2004-01-01",
+      "toExclusive": "2004-07-01",
+      "ledgerRows": 2327,
+      "effectiveLife": 1838,
+      "crossReference": 12,
+      "releaseId": "1fab4b9997176e50cda76d63883d24c0e1de378374f7333cf2437481222f835d"
+    },
+    {
+      "sourceId": "TR200018C8",
+      "from": "2004-07-01",
+      "toExclusive": "2004-10-01",
+      "ledgerRows": 2674,
+      "effectiveLife": 2054,
+      "crossReference": 13,
+      "releaseId": "68abab74918271edbf4f1d4c866e7a030a5ebc90b49da116dbdae0d53daf253d"
+    },
+    {
+      "sourceId": "TR200018C8Q4",
+      "from": "2004-10-01",
+      "toExclusive": "2005-01-01",
+      "ledgerRows": 2677,
+      "effectiveLife": 2057,
+      "crossReference": 13,
+      "releaseId": "839229b546ee1c9199c4183b67929ab3f95ffb8e33716070183a0bb309e22fc4"
+    },
+    {
+      "sourceId": "F2009C00075",
+      "from": "2005-01-01",
+      "toExclusive": "2005-07-01",
+      "ledgerRows": 2847,
+      "effectiveLife": 2233,
+      "crossReference": 17,
+      "releaseId": "527c0ed77f813672d4af4315fba2961fb15562502eb27fefefcecd64ed6379e6"
+    },
+    {
+      "sourceId": "F2009C00076",
+      "from": "2005-07-01",
+      "toExclusive": "2006-01-01",
+      "ledgerRows": 3080,
+      "effectiveLife": 2418,
+      "crossReference": 24,
+      "releaseId": "a409cfab08c816a0cf1eca62354740b3e59688edebae3135f7ba5fe200410a9b"
+    },
+    {
+      "sourceId": "F2009C00099",
+      "from": "2006-01-01",
+      "toExclusive": "2006-07-01",
+      "ledgerRows": 3292,
+      "effectiveLife": 2580,
+      "crossReference": 27,
+      "releaseId": "f9504caa256de30a908bec60cdb19163ccd76fed1d6fcbea8b739b3a00147efe"
+    },
+    {
+      "sourceId": "F2009C00132",
+      "from": "2006-07-01",
+      "toExclusive": "2007-01-01",
+      "ledgerRows": 3508,
+      "effectiveLife": 2677,
+      "crossReference": 29,
+      "releaseId": "84df6b6754fc677d9f4f8c360b44f38cefd8e785c9e8af1d175d20f71369429e"
+    },
+    {
+      "sourceId": "F2009C00141",
+      "from": "2007-01-01",
+      "toExclusive": "2007-07-01",
+      "ledgerRows": 3719,
+      "effectiveLife": 2835,
+      "crossReference": 34,
+      "releaseId": "3d9d45cc2fdec923b26b6deee4964ddc28dc94a41a5ad6deda2c41835a50dbd7"
+    },
+    {
+      "sourceId": "F2009C00161",
+      "from": "2007-07-01",
+      "toExclusive": "2008-07-01",
+      "ledgerRows": 3929,
+      "effectiveLife": 2988,
+      "crossReference": 35,
+      "releaseId": "77e5d5535a6545fd83d0ef078c320555c6dbfc18cab9e742a861b67d27cbd3a8"
+    },
+    {
+      "sourceId": "F2009C00180",
+      "from": "2008-07-01",
+      "toExclusive": "2009-07-01",
+      "ledgerRows": 4566,
+      "effectiveLife": 3476,
+      "crossReference": 37,
+      "releaseId": "d524e9ac0a13bd8c7cd0f262dc4d7497531694f0e6d57f50045b4eaeb45ee9c2"
+    },
+    {
+      "sourceId": "F2009C00392",
+      "from": "2009-07-01",
+      "toExclusive": "2010-07-01",
+      "ledgerRows": 4910,
+      "effectiveLife": 3717,
+      "crossReference": 43,
+      "releaseId": "4f08b65af14c4def6c278a7e7bb1b42d7834a95ceff2f031d3f9e5bc0dfd8be6"
+    },
+    {
+      "sourceId": "F2010C00429",
+      "from": "2010-07-01",
+      "toExclusive": "2011-07-01",
+      "ledgerRows": 5530,
+      "effectiveLife": 4228,
+      "crossReference": 44,
+      "releaseId": "08744f492d1deda9ddfe24e45d881c2029e6b31e38a3a15bb994de8e2c11171a"
+    },
+    {
+      "sourceId": "F2011C00437",
+      "from": "2011-07-01",
+      "toExclusive": "2012-07-01",
+      "ledgerRows": 6443,
+      "effectiveLife": 4909,
+      "crossReference": 60,
+      "releaseId": "9a26e916c0eb15daa51fd98747eb0efe8a594df39de792fad1100cbab05390ce"
+    },
+    {
+      "sourceId": "F2012C00414",
+      "from": "2012-07-01",
+      "toExclusive": "2013-07-01",
+      "ledgerRows": 7264,
+      "effectiveLife": 5571,
+      "crossReference": 71,
+      "releaseId": "f3bcec18c9892b8b4a09c8b05e854b1ad6dbb8e7fb5f90b6632c2b60c3a632db"
+    },
+    {
+      "sourceId": "F2013C00448",
+      "from": "2013-07-01",
+      "toExclusive": "2014-07-01",
+      "ledgerRows": 7787,
+      "effectiveLife": 5996,
+      "crossReference": 79,
+      "releaseId": "9005a312dbd2ef74f1cc68256a7e949ee9ebc03644cc9701f01f64b740177d1b"
+    },
+    {
+      "sourceId": "F2014C00867",
+      "from": "2014-07-01",
+      "toExclusive": "2015-07-01",
+      "ledgerRows": 7957,
+      "effectiveLife": 6138,
+      "crossReference": 83,
+      "releaseId": "f904b1072192902de845436727292c8d30508896a69d8faff62230e7f4e75519"
+    },
+    {
+      "sourceId": "F2015L00798",
+      "from": "2015-07-01",
+      "toExclusive": "2016-07-01",
+      "ledgerRows": 8210,
+      "effectiveLife": 6337,
+      "crossReference": 95,
+      "releaseId": "90c8f6a4c7c8430b993f1981269a2e518643dae97df4baad971645a537a6a750"
+    },
+    {
+      "sourceId": "F2016C00690",
+      "from": "2016-07-01",
+      "toExclusive": "2017-07-01",
+      "ledgerRows": 8490,
+      "effectiveLife": 6557,
+      "crossReference": 118,
+      "releaseId": "43f5723ed2e99e5cf4dd68c99c7315bf370b62c1742e05f1c3ac8ce9cd03b98f"
+    },
+    {
+      "sourceId": "F2017C00490",
+      "from": "2017-07-01",
+      "toExclusive": "2018-07-01",
+      "ledgerRows": 8812,
+      "effectiveLife": 6790,
+      "crossReference": 145,
+      "releaseId": "9d1e138c5f67631b9256b518c0fe3b49409ed402776f9a8f25de8d2261e1fbc5"
+    },
+    {
+      "sourceId": "F2018C00408",
+      "from": "2018-07-01",
+      "toExclusive": "2019-07-01",
+      "ledgerRows": 9075,
+      "effectiveLife": 6966,
+      "crossReference": 168,
+      "releaseId": "e63897e534a14168af2c9a4fea2f61d884c32c40f5539713358ee3caec2924e2"
+    },
+    {
+      "sourceId": "F2019C00589",
+      "from": "2019-07-01",
+      "toExclusive": "2020-04-14",
+      "ledgerRows": 9278,
+      "effectiveLife": 7109,
+      "crossReference": 196,
+      "releaseId": "ed0299da6f020f9104b135edb2f6c1e667277d8b31a7caf0cdf5accdfdf92bcd"
+    },
+    {
+      "sourceId": "F2020C00333",
+      "from": "2020-04-14",
+      "toExclusive": "2020-07-01",
+      "ledgerRows": 9277,
+      "effectiveLife": 7109,
+      "crossReference": 196,
+      "releaseId": "121c2667f16b890999e8cffbd91b0150b39ce6b6e413e55f011769ed6c1ce259"
+    },
+    {
+      "sourceId": "F2020C00565",
+      "from": "2020-07-01",
+      "toExclusive": "2021-07-01",
+      "ledgerRows": 9526,
+      "effectiveLife": 7296,
+      "crossReference": 216,
+      "releaseId": "8fa668975d38a278ad04b471c7b2fed336da8a340de49c221e817cc531a4bbdc"
+    },
+    {
+      "sourceId": "F2021C00658",
+      "from": "2021-07-01",
+      "toExclusive": "2022-07-01",
+      "ledgerRows": 9638,
+      "effectiveLife": 7338,
+      "crossReference": 222,
+      "releaseId": "a2b46ae8eba9f3a0dd02df3224fd8392da972f732d53a49692fecf9093582934"
+    },
+    {
+      "sourceId": "F2022C00749",
+      "from": "2022-07-01",
+      "toExclusive": "2025-09-16",
+      "ledgerRows": 9757,
+      "effectiveLife": 7430,
+      "crossReference": 236,
+      "releaseId": "938c911ac419dfe5e404a1601a8156a132a7b092e24615537aa6760077e991f0"
+    },
+    {
+      "sourceId": "F2025L01097",
+      "from": "2025-09-16",
+      "toExclusive": null,
+      "ledgerRows": 9760,
+      "effectiveLife": 7430,
+      "crossReference": 236,
+      "releaseId": "333647abf0ea2e17e361da008f05598d7a8f59bb7d83d5053048700d7e4047ed"
+    }
+  ]
+}

@@ -63,11 +63,14 @@ internal static class RegisterHttp
 
     public static async Task<Response?> ReadAsync(Uri uri, CacheEntry? cache, int limit, CancellationToken token)
     {
-        if (uri.Scheme != "https" || !uri.IsDefaultPort || uri.Host is not ("www.legislation.gov.au" or "api.prod.legislation.gov.au"))
-            throw new InvalidDataException("Only the reviewed Register origins are supported.");
+        var ruling = uri.Host == "www.ato.gov.au" && uri.AbsolutePath == "/law/view/document" &&
+            uri.Query.StartsWith("?docid=TXR/TR200018/NAT/ATO/00001&PiT=", StringComparison.Ordinal);
+        if (uri.Scheme != "https" || !uri.IsDefaultPort || uri.UserInfo.Length != 0 ||
+            !ruling && uri.Host is not ("www.legislation.gov.au" or "api.prod.legislation.gov.au"))
+            throw new InvalidDataException("Only reviewed Register and ATO source addresses are supported.");
         for (int attempt = 0; ; attempt++)
         {
-            if (uri.Host == "www.legislation.gov.au") await RespectDelayAsync(token);
+            if (uri.Host == "www.legislation.gov.au" || ruling) await RespectDelayAsync(token);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             timeout.CancelAfter(TimeSpan.FromSeconds(45));
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);

@@ -132,6 +132,11 @@ public interface IReferenceDataset
     /// <summary>Gets the adapter's version, supported payloads and searchable fields.</summary>
     DatasetDefinition Definition { get; }
 
+    /// <summary>Identifies the review decisions used for one edition without changing earlier releases.</summary>
+    /// <param name="edition">Publication to be parsed.</param>
+    /// <returns>An edition-specific digest, or the dataset default for adapters with shared review rules.</returns>
+    string? ReviewDigestFor(SourceEdition edition) => Definition.ReviewDigest;
+
     /// <summary>Extracts data and accounts for the source rows of one edition.</summary>
     /// <param name="edition">Reviewed provenance and coverage of the supplied document.</param>
     /// <param name="bytes">Original document contents.</param>

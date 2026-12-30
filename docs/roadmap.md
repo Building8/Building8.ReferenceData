@@ -2,12 +2,12 @@
 
 ## Historical coverage
 
-Use the [Register inventory](datasets/register-history.json) and [source map](datasets/historical-sources.md) to extend the catalogue in independently testable steps.
+The [source map](datasets/historical-sources.md) now covers 32 periods from January 2001. Priorities for the next review include the following.
 
-- Keep the three existing release IDs reproducible as reviews grow. Scope future layout decisions to the source digest and retain the existing review file unchanged for the original sources.
-- Work backwards from July 2021, verifying each complete schedule and both sides of every coverage boundary. Confirm commencement independently for each original instrument.
-- For 2001–04, transcribe the original schedule with exact parent context. Apply the nine amendments in legal order, including retrospective changes. Reconcile against dated ATO schedules and the January 2005 compilation after its own amendment.
-- Test uncovered dates, omissions, changed groupings and superseded entries. Preserve the gap if at least one relevant amendment or schedule part remains unresolved. Research the pre-July 2001 sources separately.
+- Preserve existing release IDs by scoping each new review to its edition. Raise a correction explicitly when changing an approved result.
+- Investigate the preceding schedule and every intervening revision before extending coverage earlier than 1 January 2001.
+- Independently reconstruct the early schedules solely from commencement clauses and insertions, omissions and substitutions. Compare that second reconstruction against the dated ATO tables and the January 2005 compilation.
+- Continue reviewing changed groupings, unexplained markers and independent reuse permissions. Preserve source evidence and keep uncovered dates visible.
 
 ## Other priorities
 

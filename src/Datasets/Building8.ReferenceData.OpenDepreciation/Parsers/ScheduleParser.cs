@@ -8,7 +8,7 @@ using static Building8.ReferenceData.OpenDepreciation.ScheduleHtml;
 
 namespace Building8.ReferenceData.OpenDepreciation;
 
-internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition source)
+internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition source, bool compilation = false)
 {
     static readonly Regex Heading = new(@"^(.+?)\s*\(([0-9][0-9 ,a-z–-]*)\)$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -41,9 +41,11 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
             return new([], [new("encoding", "Input is not valid UTF-8.")], []);
         }
 
-        var review = dataset.Synthetic ? null : DocumentReview.Match(source, Wire.Digest(bytes), diagnostics);
+        // Historical inputs are checked by the archive facade against their own pinned manifests.
+        var review = dataset.Synthetic || compilation ? null : DocumentReview.Match(source, Wire.Digest(bytes), diagnostics);
         using var document = new HtmlParser().ParseDocument(html);
-        var rows = ScheduleHtml.Read(document, diagnostics, token);
+        var rows = ScheduleHtml.Read(document, diagnostics, token, compilation);
+        if (compilation) CompilationParser.ReviewLayout(source.SourceId, rows, diagnostics);
         review?.Apply(rows, diagnostics);
         for (int i = 0; i < rows.Count; i++)
         {
@@ -87,6 +89,8 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
                 ? new("blank", $"{count} empty layout rows retained in ledger.", false)
                 : new("unresolvedReference", $"{count} referrals retained as text. No target link inferred.", false));
         }
+        if (compilation && records.Count != identities.Count)
+            CompilationParser.CombineRepeatedSection(records, diagnostics);
         return new([.. records], [.. diagnostics], [.. ledger]);
     }
 
@@ -126,12 +130,14 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
                 heading = Context(row, "divider");
                 return "divider";
             }
-            if (section == "A" && row.Cells.Length < 4 && Heading.Match(label) is { Success: true } h)
+            if (section == "A" && row.Cells.Length < 4 &&
+                Heading.Match(compilation ? CompilationParser.IndustryText(label) : label) is { Success: true } h)
             {
                 industry = ParseIndustry(h);
                 heading = Context(row, "industry");
                 parents.Clear();
-                header = null;
+                // Early compilations have a single column key for the whole section.
+                if (!compilation) header = null;
                 return "industry";
             }
         }
@@ -144,6 +150,7 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
         DateOnly? parsedDate = null;
         if (date.Length > 0)
         {
+            if (compilation) date = CompilationParser.ReviewDate(row, date, diagnostics);
             if (!DateOnly.TryParseExact(DateSpacing.Replace(date, " "), ["d MMM yyyy", "d MMMM yyyy", "yyyy-MM-dd"],
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out var value))
                 throw new FormatException($"Unrecognised date '{date}'.");
@@ -151,15 +158,19 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
         }
         if (life.Length == 0)
         {
-            if (markers.Length > 0) throw new FormatException("Missing life for marked row.");
-            if (label.EndsWith(':') || hasChildren && !Referral.IsMatch(label))
+            if (markers.Length > 0 && !(compilation && markers == "*"))
+                throw new FormatException("Missing life for marked row.");
+            var match = (compilation ? CompilationParser.Referral : Referral).Match(label);
+            // A terminal colon can also occur on an old "use any relevant determinations" referral.
+            bool groupHeading = label.EndsWith(':') && (!compilation || hasChildren);
+            if (groupHeading || hasChildren && !match.Success)
             {
                 var group = label.TrimEnd(':').Trim();
                 if (group.Length == 0) throw new FormatException("Empty parent.");
                 parents.Add((row.Indent, group, Context(row, "parent")));
                 return "parent";
             }
-            if (date.Length > 0 || Referral.Match(label) is not { Success: true } match)
+            if ((!compilation && date.Length > 0) || !match.Success)
                 throw new FormatException("Expected numeric life, heading or referral.");
             string left = label[..match.Index].TrimEnd(' ', '–', '-', '—', '(');
             string target = label[(match.Index + (match.Value.Equals("see", StringComparison.OrdinalIgnoreCase)
@@ -171,6 +182,11 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
 
         var years = Years.Parse(life);
         var flags = markers.Replace(" ", "");
+        if (compilation && flags == "*+" && label == "Feed bins (including hay racks)")
+        {
+            diagnostics.Add(new("unexplainedMarker", $"{row.Position} additional '+' retained in raw evidence.", false));
+            flags = "*";
+        }
         if (flags.Any(c => c is not ('*' or '#')) || flags.Distinct().Count() != flags.Length)
             diagnostics.Add(new("marker", $"{row.Position} unexpected markers '{markers}'. Check original row."));
         var published = new[] { "*", "#" }.Where(flags.Contains).ToArray();
@@ -197,7 +213,9 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
     Evidence Context(PhysicalRow row, string role) => new(source.SourceId, row.Locator,
         Wire.Element(new { role, text = string.Join(" | ", row.Cells), indent = row.Indent }));
 
-    void Emit<T>(PhysicalRow row, string type, string label, string[] path, T payload)
+    // All archive layouts and current editions must produce the same key for the same asset.
+    internal static (string Id, string NormalisedLabel) Identity(DatasetDefinition dataset, string type,
+        string section, Industry? industry, string[] path, string label)
     {
         static string Key(string value) => value.Normalize(NormalizationForm.FormC).ToUpperInvariant();
         var identity = new
@@ -207,12 +225,17 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
             ranges = industry?.CodeRanges.OrderBy(c => c.From, StringComparer.Ordinal).ThenBy(c => c.To, StringComparer.Ordinal),
             path = path.Select(Key), label = Key(label)
         };
-        var id = Wire.Digest(JsonSerializer.SerializeToUtf8Bytes(identity, Wire.Json));
-        if (!identities.Add(id)) diagnostics.Add(new("duplicate", $"{row.Position} duplicate identity {id} ({label})."));
+        return (Wire.Digest(JsonSerializer.SerializeToUtf8Bytes(identity, Wire.Json)), identity.label);
+    }
+
+    void Emit<T>(PhysicalRow row, string type, string label, string[] path, T payload)
+    {
+        var (id, normalisedLabel) = Identity(dataset, type, section, industry, path, label);
+        if (!identities.Add(id) && !compilation) diagnostics.Add(new("duplicate", $"{row.Position} duplicate identity {id} ({label})."));
         var raw = Wire.Element(new
         {
             label = row.Cell(0), life = row.Cell(1), markers = row.Cell(2), date = row.Cell(3),
-            indent = row.Indent, normalisedLabel = identity.label
+            indent = row.Indent, normalisedLabel
         });
         List<Evidence> evidence = [new(source.SourceId, row.Locator, raw)];
         if (heading != null) evidence.Add(heading);

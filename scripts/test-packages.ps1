@@ -48,8 +48,10 @@ var services = new ServiceCollection();
 services.AddSingleton<IReferenceQueries>(reads);
 services.AddReferenceDataApi();
 services.AddReferenceDataMcp();
-Console.WriteLine($"{datasets.Single().Definition.Name}, {FederalRegister.Editions.Length} editions, ready={reads.Ready}");
-if (reads.Ready || FederalRegister.Editions.Length < 3) return 1;
+var editions = HistoricalSchedules.AllEditions;
+Console.WriteLine($"{datasets.Single().Definition.Name}, {editions.Length} editions, ready={reads.Ready}");
+if (reads.Ready || editions.Length != 32 || editions[0].From != new DateOnly(2001, 1, 1)) return 1;
+if (editions.Any(e => datasets.Single().ReviewDigestFor(e)?.Length != 64)) return 1;
 return 0;
 '@ | Set-Content Program.cs
     dotnet nuget add source $packages --name local --configfile NuGet.config

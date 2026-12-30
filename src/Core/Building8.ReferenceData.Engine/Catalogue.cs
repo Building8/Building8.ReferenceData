@@ -143,33 +143,76 @@ public sealed partial class Catalogue
     /// <returns>The activated revision ID, or the existing ID when this build is already selected.</returns>
     /// <exception cref="InvalidDataException">A checksum, quality gate, correction rule or coverage invariant failed.</exception>
     /// <exception cref="IOException">The store is unavailable for writing or another writer holds the lock.</exception>
-    public string Promote(string id, CancellationToken token = default)
+    public string Promote(string id, CancellationToken token = default) => PromoteBatch([id], token);
+
+    /// <summary>Validates multiple releases and activates one revision with a single index build.</summary>
+    /// <param name="releaseIds">
+    /// Staged release digests or already selected IDs, in any edition order. Repeated IDs are harmless.
+    /// Supply at most one build per dataset and source edition. A correction must name the active predecessor.
+    /// </param>
+    /// <param name="token">Signals cancellation between releases and before activation.</param>
+    /// <returns>The activated revision ID, or the existing ID if all releases were already selected.</returns>
+    /// <remarks>
+    /// One exclusive writer lock covers validation through activation. On failure the original pointer remains
+    /// unchanged. Unselected release directories left by an interrupted build can be retried with the same IDs.
+    /// </remarks>
+    /// <exception cref="ArgumentException">The collection is empty.</exception>
+    /// <exception cref="InvalidDataException">A release, correction or combined selection failed validation.</exception>
+    /// <exception cref="IOException">A release is missing or the store is unavailable for writing.</exception>
+    /// <exception cref="OperationCanceledException">Cancellation was requested before activation.</exception>
+    public string PromoteBatch(IEnumerable<string> releaseIds, CancellationToken token = default)
     {
+        ArgumentNullException.ThrowIfNull(releaseIds);
+        token.ThrowIfCancellationRequested();
+        var ids = releaseIds.Distinct(StringComparer.Ordinal).ToArray();
+        if (ids.Length == 0) throw new ArgumentException("Supply at least one release ID.", nameof(releaseIds));
         using var writer = Lock();
         var releases = File.Exists(Pointer) ? ReadSelection().Releases.ToList() : [];
-        var manifest = Validate(id);
-        var descriptor = manifest.Descriptor;
-        var same = releases.Where(x => x.Selected && x.Descriptor.Dataset == descriptor.Dataset).ToArray();
-        if (same.Any(x => x.ReleaseId == id)) return Read().Id;
-        var previous = same.SingleOrDefault(x => x.Descriptor.Source.SourceId == descriptor.Source.SourceId);
-        if (previous?.ReleaseId != descriptor.Supersedes || (previous != null &&
-            (string.IsNullOrWhiteSpace(descriptor.Reason) || previous.Descriptor.Source.From != descriptor.Source.From)))
-            throw new InvalidDataException("Correction must identify the selected predecessor and reason.");
-        if (previous != null)
+        var originalCount = releases.Count;
+        var approved = releases.ToDictionary(r => r.ReleaseId);
+        var selected = new Dictionary<(string Dataset, string Source), int>();
+        foreach (var (position, release) in releases.Index())
+            if (release.Selected) selected.Add((release.Descriptor.Dataset, release.Descriptor.Source.SourceId), position);
+        var requested = new HashSet<(string Dataset, string Source)>();
+        var staged = new List<string>();
+        var verifiedAt = Clock.GetUtcNow();
+        foreach (var id in ids)
         {
-            CheckVolume(previous.Descriptor, descriptor);
-            releases[releases.IndexOf(previous)] = previous with { Selected = false };
+            token.ThrowIfCancellationRequested();
+            var descriptor = Validate(id).Descriptor;
+            var key = (descriptor.Dataset, descriptor.Source.SourceId);
+            if (!requested.Add(key))
+                throw new InvalidDataException("A batch can select only one build of a source edition.");
+            var fromStage = !Directory.Exists(Release(id));
+            var sourceDir = fromStage ? Candidate(id) : Release(id);
+            var hash = Files.Hash(Path.Combine(sourceDir, "manifest.json"));
+            if (approved.TryGetValue(id, out var approval))
+            {
+                if (!approval.Selected) throw new InvalidDataException("Use rollback for an earlier correction.");
+                if (fromStage || hash != approval.ManifestSha256)
+                    throw new InvalidDataException("Approved manifest mismatch.");
+                continue;
+            }
+            var previous = selected.TryGetValue(key, out var index) ? releases[index] : null;
+            if (previous?.ReleaseId != descriptor.Supersedes || (previous != null &&
+                (string.IsNullOrWhiteSpace(descriptor.Reason) || previous.Descriptor.Source.From != descriptor.Source.From)))
+                throw new InvalidDataException("Correction must identify the selected predecessor and reason.");
+            if (previous != null)
+            {
+                CheckVolume(previous.Descriptor, descriptor);
+                releases[index] = previous with { Selected = false };
+            }
+            var records = Files.Records(sourceDir);
+            var invalid = new Validation(Adapter(descriptor.Dataset)).Check(descriptor.Source, records).FirstOrDefault();
+            var counts = records.CountBy(r => r.RecordType).ToDictionary();
+            if (invalid != null || counts.Count != descriptor.Counts.Count ||
+                counts.Any(c => descriptor.Counts.GetValueOrDefault(c.Key) != c.Value))
+                throw new InvalidDataException(invalid?.Message ?? "Incorrect record type counts.");
+            if (fromStage) staged.Add(id);
+            releases.Add(new(id, hash, descriptor, verifiedAt, true));
         }
-        if (releases.Any(r => r.ReleaseId == id)) throw new InvalidDataException("Use rollback for an earlier correction.");
-        var sourceDir = Directory.Exists(Release(id)) ? Release(id) : Candidate(id);
-        var records = Files.Records(sourceDir);
-        var invalid = new Validation(Adapter(descriptor.Dataset)).Check(descriptor.Source, records).FirstOrDefault();
-        if (invalid != null || records.Length != descriptor.Counts.Values.Sum())
-            throw new InvalidDataException(invalid?.Message ?? "Incorrect row count.");
-        Directory.CreateDirectory(Path.Combine(Root, "releases"));
-        if (sourceDir != Release(id)) Files.Rename(() => Directory.Move(sourceDir, Release(id)));
-        releases.Add(new(id, Files.Hash(Path.Combine(Release(id), "manifest.json")), descriptor, Clock.GetUtcNow(), true));
-        return Replace([.. releases], token);
+        token.ThrowIfCancellationRequested();
+        return releases.Count == originalCount ? Read().Id : Replace([.. releases], token, staged: staged);
     }
 
     /// <summary>Recreates the serving index and observed intervals from verified release files.</summary>
@@ -222,7 +265,8 @@ public sealed partial class Catalogue
                 throw new InvalidDataException($"Major volume drop in {type}. Review before promotion.");
     }
 
-    private string Replace(Approval[] releases, CancellationToken token, DateTimeOffset? createdAt = null)
+    private string Replace(Approval[] releases, CancellationToken token, DateTimeOffset? createdAt = null,
+        List<string>? staged = null)
     {
         token.ThrowIfCancellationRequested();
         foreach (var group in releases.Where(x => x.Selected).GroupBy(x => x.Descriptor.Dataset))
@@ -230,13 +274,34 @@ public sealed partial class Catalogue
             Approval? prior = null;
             foreach (var release in group.OrderBy(x => x.Descriptor.Source.From))
             {
-                if (prior != null) CheckVolume(prior.Descriptor, release.Descriptor);
+                if (prior != null)
+                {
+                    CheckVolume(prior.Descriptor, release.Descriptor);
+                    var end = History.End(prior.Descriptor.Source, release.Descriptor.Source);
+                    if (end <= prior.Descriptor.Source.From)
+                        throw new InvalidDataException("Ambiguous or empty source coverage.");
+                }
                 prior = release;
             }
         }
-        var snapshots = releases.Select(Load).ToArray();
+        // No candidate leaves staging until every release and its neighbours pass preflight.
+        if (staged is { Count: > 0 })
+        {
+            Directory.CreateDirectory(Path.Combine(Root, "releases"));
+            foreach (var id in staged)
+            {
+                token.ThrowIfCancellationRequested();
+                Files.Rename(() => Directory.Move(Candidate(id), Release(id)));
+            }
+        }
+        var snapshots = new Snapshot[releases.Length];
+        for (int i = 0; i < releases.Length; i++)
+        {
+            token.ThrowIfCancellationRequested();
+            snapshots[i] = Load(releases[i]);
+        }
         var now = createdAt ?? Clock.GetUtcNow();
-        var history = History.Build(snapshots, now);
+        var history = History.Build(snapshots, now, token);
         var dir = Directory.CreateDirectory(Path.Combine(Root, "catalogues", Guid.NewGuid().ToString("N"))).FullName;
         var db = Path.Combine(dir, "catalogue.sqlite");
         Index.Build(db, snapshots, history, token);
@@ -247,6 +312,7 @@ public sealed partial class Catalogue
         if (Directory.Exists(Version(revision))) Directory.Delete(dir, true);
         else Files.Rename(() => Directory.Move(dir, Version(revision)));
         Read(revision);
+        token.ThrowIfCancellationRequested();
         Files.Write(Pointer, revision);
         return revision;
     }

@@ -25,6 +25,10 @@ if (args.Length == 0 || args[0] is "help" or "--help")
         Operators
           discover                              Review publisher metadata
           discover --history                    Inventory historical versions and document availability only
+          history-sources                       List coverage and the required input filenames
+          stage-history [--files DIR --downloaded YYYY-MM-DD]
+                                                Prepare the full timeline for review without activating it
+          promote-history --plan PATH           Activate a reviewed timeline in one revision
           import --source ID [--file PATH --downloaded YYYY-MM-DD] [--supersedes HASH --reason TEXT]
           import --dataset ID --descriptor PATH --file PATH --downloaded YYYY-MM-DD --notice PATH
           validate | promote --release HASH     Check a staged release or approve it
@@ -79,6 +83,8 @@ try
     {
         "demo" => "fixtures",
         "discover" => "history",
+        "stage-history" => "files downloaded",
+        "promote-history" => "plan",
         "import" => "dataset source file downloaded from supersedes reason mappings descriptor notice",
         "promote" or "validate" or "reverify" => "release",
         "rollback" => "revision",
@@ -96,7 +102,8 @@ try
     if (unexpected != null) throw new ArgumentException($"Unexpected --{unexpected} for {command}. See --help.");
     if (filters.Count != 0 && command is not ("search" or "export"))
         throw new ArgumentException("--filter works with search or export.");
-    if (sample && command is "discover" or "reverify" or "blob-upload" or "blob-refresh")
+    if (sample && command is "discover" or "reverify" or "blob-upload" or "blob-refresh"
+        or "history-sources" or "stage-history" or "promote-history")
         throw new ArgumentException($"The {command} command requires a production catalogue. Omit --sample.");
     if (command == "compare" && Get("out") != null && (Get("limit") != null || Get("cursor") != null))
         throw new ArgumentException("File comparisons are complete. Omit --limit and --cursor when using --out.");
@@ -105,6 +112,10 @@ try
         "demo" => Demo(),
         "discover" when Get("history") != null => await FederalRegister.InspectHistoryAsync(token),
         "discover" => await FederalRegister.DiscoverAsync(token),
+        "history-sources" => HistoricalSchedules.AllEditions.Select(s => new
+            { s.SourceId, s.From, s.ToExclusive, s.Url, files = HistoricalSchedules.FileNames(s.SourceId) }),
+        "stage-history" => await StageHistory(),
+        "promote-history" => PromoteHistory(),
         "import" => await Import(),
         "validate" => store.Validate(Need("release")),
         "reverify" when !sample => await Reverify(),
@@ -152,8 +163,59 @@ try
         var id = Need("release");
         var manifest = store.Validate(id);
         var source = manifest.Descriptor.Source;
-        var current = await FederalRegister.FetchAsync(source.SourceId, Path.Combine(root, "private", "http"), token);
+        var current = await HistoricalSchedules.FetchAsync(source.SourceId, Path.Combine(root, "private", "http"), token);
         return new { revision = store.Reverify(id, current.Edition, current.Bytes, token), source.SourceId };
+    }
+
+    async Task<object> StageHistory()
+    {
+        var files = Get("files");
+        if ((files == null) != (Get("downloaded") == null))
+            throw new ArgumentException("Supply both --files and --downloaded for local replay, or neither for live downloads.");
+        var inputs = HistoricalSchedules.AllEditions;
+        List<PlannedEdition> editions = [];
+        foreach (var edition in inputs)
+        {
+            token.ThrowIfCancellationRequested();
+            var id = edition.SourceId;
+            Console.Error.WriteLine($"[{editions.Count + 1}/{inputs.Length}] {id} from {edition.From:yyyy-MM-dd}");
+            var download = files == null
+                ? await HistoricalSchedules.FetchAsync(id, Path.Combine(root, "private", "http"), token)
+                : await HistoricalSchedules.ReadAsync(id, files, DownloadDate(), token);
+            if (download.Edition != edition)
+                throw new InvalidDataException($"Could not confirm the reviewed metadata for {id}. Check discovery before retrying.");
+            var notice = FederalRegister.Attribution(download.Edition, download.DownloadedAt);
+            var stage = store.Stage(dataset, download.Edition, download.Bytes, notice, download.DownloadedAt, cancellationToken: token);
+            if (stage.ReleaseId == null)
+            {
+                var errors = stage.Quality.Diagnostics.Where(d => d.Blocking).Take(5).Select(d => d.Message);
+                throw new InvalidDataException($"Blocked {id}. See {stage.Directory}. " + string.Join(" ", errors));
+            }
+            editions.Add(new(id, stage.ReleaseId, stage.Quality.Counts, stage.Quality.Diagnostics.Length));
+        }
+        string directory = Path.Combine(root, "private");
+        string file = $"history-{Guid.NewGuid():N}.json";
+        Save(directory, file, editions);
+        return new { plan = Path.Combine(directory, file), editions };
+    }
+
+    object PromoteHistory()
+    {
+        var plan = JsonSerializer.Deserialize<PlannedEdition[]>(File.ReadAllBytes(Need("plan")), Wire.Json);
+        var expected = HistoricalSchedules.AllEditions;
+        if (plan == null || !plan.Select(p => p?.SourceId).SequenceEqual(expected.Select(e => e.SourceId)))
+            throw new InvalidDataException("Expected the complete chronological plan from stage-history.");
+        foreach (var (entry, edition) in plan.Zip(expected))
+        {
+            token.ThrowIfCancellationRequested();
+            var release = store.Validate(entry.ReleaseId).Descriptor;
+            if (release.Dataset != dataset || release.Synthetic || release.Source != edition ||
+                release.ReviewDigest != store.Adapter(dataset).ReviewDigestFor(edition) ||
+                entry.Counts == null || entry.Counts.Count != release.Counts.Count ||
+                release.Counts.Any(p => entry.Counts.GetValueOrDefault(p.Key, -1) != p.Value))
+                throw new InvalidDataException($"Stale or mismatched plan entry for {edition.SourceId}.");
+        }
+        return new { revision = store.PromoteBatch(plan.Select(p => p.ReleaseId), token), editions = plan.Length };
     }
 
     async Task<StageResult> Import()
@@ -164,7 +226,7 @@ try
         if (Get("descriptor") == null && Get("notice") != null)
             throw new ArgumentException("--notice requires an explicit --descriptor.");
         if (Get("descriptor") == null && !sample && (Get("from") != null || file == null && Get("downloaded") != null))
-            throw new ArgumentException("The Register supplies coverage and retrieval dates. Use --downloaded only with --file.");
+            throw new ArgumentException("Official imports supply coverage and retrieval dates. Use --downloaded only with --file.");
         if (sample && Get("descriptor") == null && Get("downloaded") != null)
             throw new ArgumentException("Synthetic file imports use --from for coverage. Omit --downloaded.");
         SourceEdition edition;
@@ -198,14 +260,14 @@ try
             throw new ArgumentException("Supply --descriptor and --file for this dataset.");
         else if (file != null)
         {
-            edition = FederalRegister.Editions.SingleOrDefault(e => e.SourceId == id)
+            edition = HistoricalSchedules.AllEditions.SingleOrDefault(e => e.SourceId == id)
                 ?? throw new ArgumentException("Unknown official edition.");
             bytes = await File.ReadAllBytesAsync(file, token);
             fetched = DownloadDate();
         }
         else
         {
-            var download = await FederalRegister.FetchAsync(id!, Path.Combine(root, "private", "http"), token);
+            var download = await HistoricalSchedules.FetchAsync(id!, Path.Combine(root, "private", "http"), token);
             (edition, bytes, fetched) = download;
         }
         var mappings = Get("mappings") is string path ? JsonSerializer.Deserialize<Mapping[]>(File.ReadAllBytes(path), Wire.Json) : null;
@@ -273,3 +335,4 @@ catch (Exception e)
 internal sealed record DemoPlan(DemoGroup[] Datasets);
 internal sealed record DemoGroup(string Dataset, DemoEdition[] Editions);
 internal sealed record DemoEdition(string SourceId, string File, DateOnly From);
+internal sealed record PlannedEdition(string SourceId, string ReleaseId, Dictionary<string,int> Counts, int Advisories);

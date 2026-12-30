@@ -24,7 +24,7 @@ Stop the demo with **Ctrl+C**. If using Docker, run `docker compose down`.
 
 ## 3. Check the limits before sharing
 
-- Read [the 2003 amendment example](../datasets/historical-sources.md#what-happened-to-lifts). Verify the old values, new scope and commencement against the original. This is archive research. The [three reviewed editions](../datasets/open-depreciation.md#live-checks) begin in July 2021.
+- Read [the 2003 amendment example](../datasets/historical-sources.md#what-happened-to-lifts). Verify the old values, new scope and commencement against the original. With the [full catalogue](local.md#7-build-the-full-history), run the [asset register example](../examples/asset-register.md) to compare dates and pin an answer.
 - Confirm the [source notice](../datasets/open-depreciation.md#source-notice) and [dependency inventory](dependencies.md) apply to what you intend to distribute. The repository contains synthetic fixtures, source links and review metadata. Keep downloaded originals and generated official records out of Git.
 - Inspect the [verification log](../progress.md) and the GitHub Actions run for the commit under review. Resolve any failed checks before changing repository visibility.
 

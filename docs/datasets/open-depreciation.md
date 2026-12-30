@@ -43,9 +43,9 @@ The `effective_life_history` and `cross_reference_history` views give observed i
 
 ## Source discovery and coverage
 
-![Archive availability and the reviewed editions beginning 1 July 2021](../images/coverage.svg)
+![Nine ATO snapshots and 23 Register editions give continuous coverage from 1 January 2001](../images/coverage.svg)
 
-Use [the historical guide](historical-sources.md) for older instruments. Ordinary `discover` checks the reviewed period for changes. `discover --history` also inspects superseded principal series and version windows with no ID. The [recorded inventory](register-history.json) is a metadata snapshot from 30 December 2026. Its `start` and `end` fields reproduce Register metadata. For example, the 2025 version starts on 15 September in the listing and the instrument commences on 16 September. An open end in the operator catalogue does not forecast future legislation.
+Use [the historical guide](historical-sources.md) for [29 earlier descriptors](../../sources/history.json) and the original documents for each period. Ordinary `discover` checks the three modern editions for changes. `history-sources` lists all supported periods, and `stage-history` verifies their inputs. `discover --history` also inspects superseded principal series and version windows with no ID. The [recorded inventory](register-history.json) is a metadata snapshot from 30 December 2026. Its `inReviewedSources` flag identifies the 23 directly imported Register publication IDs. The earlier ruling snapshots have separate IDs. Its `start` and `end` fields reproduce Register metadata. For example, the 2025 version starts on 15 September in the listing and the instrument commences on 16 September. An open end in the operator catalogue does not forecast future legislation.
 
 The [Register reuse guide](https://www.legislation.gov.au/help-and-resources/using-the-legislation-register/data-share-and-reuse), [service document](https://api.prod.legislation.gov.au/v1/), [OData metadata](https://api.prod.legislation.gov.au/v1/$metadata) and [Swagger](https://api.prod.legislation.gov.au/swagger/index.html) describe the public interfaces. Run these from the repository root after restore.
 
@@ -61,8 +61,8 @@ Discovery uses small, bounded OData queries. The following forms were exercised 
 
 - `Titles?$filter=contains(name,'Effective Life of Depreciating Assets')` returns candidates across series. Validate the principal flag, name and status. An amendment title was marked principal, so the flag alone is insufficient.
 - `Versions?$filter=titleId eq 'F2025L01097' or titleId eq 'F2015L00798'` gives publication IDs, status, version intervals, compilation numbers and registration instants. A status transition with no register ID is not a complete edition.
-- `Documents?$filter=registerId eq 'F2025L01097'` exposes primary and explanatory documents in multiple formats. Filter to primary EPUBs. The 2022 compilation has original and rectified copies. Use rectification 1. The other reviewed texts use the original.
-- `documents/find(registerId='F2025L01097',type='Primary',format='Epub',uniqueTypeNumber=0,volumeNumber=0,rectificationVersionNumber=0)/OEBPS/document_1/document_1.html` returned the 2025 XHTML. On acquisition the adapter uses the keyed `documents(...)/getzipitems` listing to check the expected part before retrieving the reviewed HTML. All three listings had one HTML part.
+- `Documents?$filter=registerId eq 'F2025L01097'` exposes primary and explanatory documents in multiple formats. Filter to primary EPUBs. The 2022 compilation has original and rectified copies. Use rectification 1. Check `latestRectification` for older compilations too.
+- `documents/find(registerId='F2025L01097',type='Primary',format='Epub',uniqueTypeNumber=0,volumeNumber=0,rectificationVersionNumber=0)/OEBPS/document_1/document_1.html` returned the 2025 XHTML. On acquisition the adapter uses the keyed `documents(...)/getzipitems` listing to check the expected part before retrieving the reviewed HTML. All three modern listings had one HTML part.
 - `Content` describes keyed site material. An unkeyed collection request returned HTTP 404. It does not supply schedule rows.
 
 The [earlier series](https://www.legislation.gov.au/Series/F2015L00798) gives the historical endpoints. [Section 2 of the replacement](https://www.legislation.gov.au/F2025L01097/asmade/text) and paragraphs 5 and 16 of its [explanatory statement](https://www.legislation.gov.au/F2025L01097/asmade/2025-09-15/es/original/pdf) explain commencement and row-date meaning. The replacement was registered on 15 September 2025 and commenced the following day. The API's version start is 15 September. The scheduled future status change in the API is not evidence that the same rows will remain applicable until that date.
@@ -81,9 +81,19 @@ AngleSharp reads complete UTF-8 HTML without fetching linked resources. The pars
 
 A stable ID is the lowercase SHA-256 of the UTF-8 JSON identity fields in the adapter. It includes dataset, type, table, industry label and sorted string ranges, ordered parents and leaf. Text uses collapsed whitespace, Unicode NFC and invariant uppercase. Position, dates, markers and years are excluded. Punctuation and qualifiers remain significant. A change of scope can therefore appear as an absence plus additions. Suggestions are for manual review. A label-only change can appear as a modification without a numeric difference.
 
-Every physical schedule row receives a ledger entry. Unsupported material, missing logical tables, duplicate identities, invalid data, unexpected markers and changed baselines block promotion. Notes and blank layout rows are visible in the ledger. A nonempty digest-bound review can correct indentation only. Each exception records the physical position, reason and expected depth. Review the actual XHTML and read neighbouring group headings before changing one. The descriptor includes a digest of the LF-normalised review file. A document hash change invalidates its exceptions.
+Every physical schedule row receives a ledger entry. Unsupported material, missing logical tables, conflicting duplicate identities, invalid data, unexpected markers and changed baselines block promotion. Notes and blank layout rows are visible in the ledger. For the three modern editions a nonempty digest-bound review can correct indentation only. Each exception records the physical position, reason and expected depth. Review the actual XHTML and read neighbouring group headings before changing one. The descriptor includes a digest of the LF-normalised review file. A document hash change invalidates its exceptions. Older editions use a [per-edition review digest](../decisions/005-historical-editions.md) and [documented exceptions](historical-sources.md#how-the-import-reconstructs-a-period).
 
-The downloader restricts traffic to the reviewed Register origins, rejects redirects and limits connection and response times. It retries a transient HTTP failure once within a bounded delay. Metadata responses are limited to 2 MiB, part listings to 64 KiB and HTML to 32 MiB after decompression. The private cache supports conditional requests when validators exist. The reviewed downloads did not supply ETag or Last-Modified. There is no archive extraction or PDF ingestion. Missing metadata leads to a pinned-link replay with a blocking descriptor warning. Changed metadata or extra parts require investigation. Keep a single acquisition process and leave at least ten seconds between separate website requests, including separate CLI invocations, per [robots.txt](https://www.legislation.gov.au/robots.txt). The downloader enforces this interval within a process.
+The downloader restricts traffic to the reviewed Register origins and the ATO ruling endpoint, rejects redirects and limits connection and response times. It retries a transient HTTP failure once within a bounded delay. Metadata responses are limited to 2 MiB, part listings to 64 KiB and HTML to 32 MiB after decompression. The private cache supports conditional requests when validators exist. The reviewed downloads did not supply ETag or Last-Modified. There is no archive extraction or PDF ingestion. In the modern single-edition workflow missing metadata leads to a pinned-link replay with a blocking descriptor warning. The batch workflow stops on missing metadata. Changed metadata or extra parts require investigation. Keep a single acquisition process and leave at least ten seconds between separate website requests, including separate CLI invocations, per [robots.txt](https://www.legislation.gov.au/robots.txt). The downloader enforces this interval within a process.
+
+## Check the full catalogue
+
+After [local promotion](../development/local.md#7-build-the-full-history), run both suites from the root. They use `artifacts/government` or the absolute directory in `REFERENCE_CATALOGUE`. The compilation audit needs the private originals retained by staging. It uses an independent XML reader for the 20 Register editions from January 2005 through June 2021. It checks parts, physical row counts, fractions, markers, dates and emitted leaf locations. The integration suite tests each coverage boundary, several changes of scope, date-specific amendments and a lookup before 2001.
+
+```powershell
+dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests -c Release --no-restore -p:VerifyCompilations=true --filter Category=Compilations
+dotnet test tests/Building8.ReferenceData.Integration.Tests -c Release --no-restore -p:VerifyHistoricalCatalogue=true --filter Category=OfficialCatalogue
+dotnet build Building8.ReferenceData.slnx -c Release --no-restore
+```
 
 ## Live checks
 
@@ -119,7 +129,7 @@ dotnet build Building8.ReferenceData.slnx -c Release --no-restore
 
 ## Check the early amendments
 
-The [archive checklist](../../sources/early-history.json) pins the original July 2001 instrument and ten amending instruments by URL, hash, commencement and table count. Nine of the amendments cover the period without listed consolidations. The tenth commences on 1 January 2005. Keep this checklist separate from [approved import descriptors](../../sources/sources.json).
+The [archive checklist](../../sources/early-history.json) pins the original July 2001 instrument and ten amending instruments by URL, hash, commencement and table count. Nine of the amendments cover the period without listed consolidations. The tenth commences on 1 January 2005. The checklist is independent of the [historical import manifest](../../sources/history.json).
 
 After a locked restore, run the opt-in test from the solution root. The live run takes about two minutes. For offline replay, set `REGISTER_ARCHIVE` to an absolute directory containing the matching `<id>.html` files. The test checks all eleven hashes before relying on the corresponding text and never promotes a release. Rebuild normally afterwards.
 
@@ -136,6 +146,8 @@ dotnet build Building8.ReferenceData.slnx -c Release --no-restore
 These are selected evidence checks. To reconstruct a full edition, verify every insertion, omission, substitution and retrospective amendment against a complete independent schedule. A single amendment contains obsolete **and** replacement rows. Never import it as a snapshot.
 
 ## Source notice
+
+The 2001–04 snapshots also derive from the [ATO Legal Database](https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20001221000001), © Commonwealth of Australia. Verify the ATO's reuse terms before redistributing original or derived material. The software licence covers the code. The Register terms below concern Register material.
 
 Based on content from the Federal Register of Legislation at 30 December 2026. For the latest information on Australian Government legislation please go to https://www.legislation.gov.au.
 

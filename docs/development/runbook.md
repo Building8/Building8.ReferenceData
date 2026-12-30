@@ -1,6 +1,6 @@
 # Local operator runbook
 
-Use this guide to approve one edition, verify the result and recover from a failed attempt. For a first look at the data, start with [the local walkthrough](local.md). To practise a blocked import, build below and jump to the [offline rehearsal](#offline-rehearsal).
+Use this guide to approve one edition, verify the result and recover from a failed attempt. For the complete 32-edition import, use [the batch workflow](local.md#7-build-the-full-history). For a first look at the data, start with [the local walkthrough](local.md). To practise a blocked import, build below and jump to the [offline rehearsal](#offline-rehearsal).
 
 Run each block in the same PowerShell 7 terminal from the solution root. Stop at a failed command. Use one operator per catalogue and a local volume with atomic rename. Give the serving account read access only. Keep private source caches and intermediate exports out of Git.
 
@@ -34,6 +34,20 @@ flowchart TD
 
 If this is the first import, a blocked operation leaves the store without an active revision. For an established store, the previous revision stays available. A directory under `releases/` alone cannot tell you what readers see. Check `status` and the selected entries in `releases`. See the [store layout](../architecture/design.md#what-lives-in-the-store) for the purpose of each directory.
 
+## Batch replay and recovery
+
+Use [the complete history walkthrough](local.md#7-build-the-full-history) for a connected run. The plan names each immutable release and its counts. The full plan is issued only after all stages succeed. It records the operator's intended selection and stays in the private catalogue. Review all advisories in the actual quality reports. A plan alone confers no approval.
+
+For a disconnected replay with originals collected on the **same Australian calendar day**, put the unmodified files named by `history-sources` into one directory. Use the actual retrieval date in place of the example date. Preserve any separate receipts privately. Use a live run for different acquisition dates. Keep the two HTML volumes separate, including the `.2.html` suffix. Keep the individual amendment files. Never join them with text tools.
+
+```powershell
+dotnet $cli history-sources
+$batch = dotnet $cli stage-history --root $store --files artifacts/complete-inputs --downloaded 2026-12-30 | ConvertFrom-Json
+if ($LASTEXITCODE -or !$batch.plan) { throw 'Replay incomplete.' }
+```
+
+Continue at [inspect the staged results](local.md#inspect-the-staged-results). Record the previous revision with `status` if the store is active. A metadata failure, changed source, missing part, incomplete plan or corrupt release stops the batch. Check the affected ID, network and files, then rerun staging. Already verified identical releases can be reused. A new plan never overwrites an old one. Promotion rechecks the order, metadata, digests and counts, preflights the combined timeline, builds the database once and swaps the active pointer. Repeating a successful promotion is safe. If a corrected release is already selected, use the explicit correction workflow below. Keep unrelated approved releases and previous revisions for rollback.
+
 ## Official releases
 
 ### 1. Check the source
@@ -46,7 +60,7 @@ dotnet $cli discover
 
 ### 2. Stage a candidate
 
-Leave at least ten seconds between separate Register website requests. Import one edition at a time. To reproduce the 2022 and 2025 boundary checks, repeat steps 2–4 for `F2021C00658`, `F2022C00749` and `F2025L01097`, setting `$source` to the chosen ID each time. Imports can run in any order. Keep `artifacts/government` separate from the synthetic store.
+Leave at least ten seconds between separate Register website requests. The following commands import one edition at a time. To reproduce the 2022 and 2025 boundary checks, repeat steps 2–4 for `F2021C00658`, `F2022C00749` and `F2025L01097`, setting `$source` to the chosen ID each time. Imports can run in any order. Keep `artifacts/government` separate from the synthetic store.
 
 ```powershell
 $source = 'F2025L01097'
@@ -57,7 +71,7 @@ $candidate.quality | ConvertTo-Json -Depth 6
 if ($stageExit -ne 0 -or !$candidate.quality.accepted) { throw 'Import failed or blocked. Inspect the stage before continuing.' }
 ```
 
-For a previously downloaded reviewed document, add `--file .\path\document_1.html --downloaded yyyy-MM-dd` with its actual Australian download date. The local file still needs the matching source ID, metadata and reviewed digest. A local date has day precision, stored as 00:00 UTC. Keep the actual network receipt privately if known. Recheck the Register before approving a local replay.
+For a previously downloaded reviewed single-file document, add `--file .\path\document_1.html --downloaded yyyy-MM-dd` with its actual Australian download date. The local file still needs the matching source ID, metadata and reviewed digest. A local date has day precision, stored as 00:00 UTC. Keep the actual network receipt privately if known. Recheck the Register before approving a local replay.
 
 ### 3. Inspect the evidence and validate the files
 

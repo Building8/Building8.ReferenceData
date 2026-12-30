@@ -1,0 +1,1099 @@
+[
+  {
+    "source": {
+      "sourceId": "TR200018C0",
+      "from": "2001-01-01",
+      "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20001221000001",
+      "format": "html",
+      "toExclusive": "2001-07-01",
+      "registeredOn": null,
+      "edition": "TR200018C0",
+      "coverageEvidence": "TR 2000/18 historical Tables A and B. Schedule date and amendments documented in the historical source guide.",
+      "column4": "dateOfApplication",
+      "seriesId": "TR2000/18"
+    },
+    "files": [
+      {
+        "id": "TR200018C0",
+        "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20001221000001",
+        "length": 1035437,
+        "sha256": "fff8d7265047d81faf7f16526ee4b71f901e82f83a9426a07051efb4a5db99b4",
+        "tables": 11
+      }
+    ],
+    "tableA": {
+      "rows": 885,
+      "lives": 698,
+      "referrals": 0
+    },
+    "tableB": {
+      "rows": 362,
+      "lives": 284,
+      "referrals": 0
+    }
+  },
+  {
+    "source": {
+      "sourceId": "TR200018C2",
+      "from": "2001-07-01",
+      "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20010629000001",
+      "format": "html-parts",
+      "toExclusive": "2002-01-01",
+      "registeredOn": null,
+      "edition": "TR200018C2",
+      "coverageEvidence": "TR 2000/18 historical Tables A and B. Schedule date and amendments documented in the historical source guide. Apply F2005B01944.",
+      "column4": "dateOfApplication",
+      "seriesId": "TR2000/18"
+    },
+    "files": [
+      {
+        "id": "TR200018C2",
+        "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20010629000001",
+        "length": 950282,
+        "sha256": "fa82c31d4d0614a173d67033be35b85a4ef64e3650cb46975c70af90e291a213",
+        "tables": 8
+      },
+      {
+        "id": "F2005B01944",
+        "url": "https://www.legislation.gov.au/F2005B01944/asmade/2001-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 1631119,
+        "sha256": "acda44dcb26dd7909b285ebfaf508e95b56e55e639bf0921df362df3c339875d",
+        "tables": 65
+      }
+    ],
+    "tableA": {
+      "rows": 906,
+      "lives": 710,
+      "referrals": 2
+    },
+    "tableB": {
+      "rows": 362,
+      "lives": 285,
+      "referrals": 0
+    }
+  },
+  {
+    "source": {
+      "sourceId": "TR200018C3",
+      "from": "2002-01-01",
+      "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20011219000001",
+      "format": "html",
+      "toExclusive": "2002-07-01",
+      "registeredOn": null,
+      "edition": "TR200018C3",
+      "coverageEvidence": "TR 2000/18 historical Tables A and B. Schedule date and amendments documented in the historical source guide.",
+      "column4": "dateOfApplication",
+      "seriesId": "TR2000/18"
+    },
+    "files": [
+      {
+        "id": "TR200018C3",
+        "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20011219000001",
+        "length": 1074295,
+        "sha256": "8a2ed24ed1660f014ba757ef65bd00e39d202bfb4d912c86c7bf68b889aa3582",
+        "tables": 8
+      }
+    ],
+    "tableA": {
+      "rows": 1090,
+      "lives": 857,
+      "referrals": 4
+    },
+    "tableB": {
+      "rows": 361,
+      "lives": 283,
+      "referrals": 0
+    }
+  },
+  {
+    "source": {
+      "sourceId": "TR200018C4",
+      "from": "2002-07-01",
+      "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20020626000001",
+      "format": "html",
+      "toExclusive": "2003-01-01",
+      "registeredOn": null,
+      "edition": "TR200018C4",
+      "coverageEvidence": "TR 2000/18 historical Tables A and B. Schedule date and amendments documented in the historical source guide.",
+      "column4": "dateOfApplication",
+      "seriesId": "TR2000/18"
+    },
+    "files": [
+      {
+        "id": "TR200018C4",
+        "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20020626000001",
+        "length": 1334802,
+        "sha256": "1108cfb0c4662af9bb78d3642407b0d6ba8b8bf07c5bf068fca447b9131117f9",
+        "tables": 62
+      }
+    ],
+    "tableA": {
+      "rows": 1423,
+      "lives": 1071,
+      "referrals": 10
+    },
+    "tableB": {
+      "rows": 405,
+      "lives": 283,
+      "referrals": 0
+    }
+  },
+  {
+    "source": {
+      "sourceId": "TR200018C5",
+      "from": "2003-01-01",
+      "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20021218000001",
+      "format": "html-parts",
+      "toExclusive": "2003-07-01",
+      "registeredOn": null,
+      "edition": "TR200018C5",
+      "coverageEvidence": "TR 2000/18 historical Tables A and B. Schedule date and amendments documented in the historical source guide. Apply F2005B01717.",
+      "column4": "dateOfApplication",
+      "seriesId": "TR2000/18"
+    },
+    "files": [
+      {
+        "id": "TR200018C5",
+        "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20021218000001",
+        "length": 1406326,
+        "sha256": "bd71e6354f05204f70c64d9e0ada1a4fe40420f904d998c01dbc01a5108f5071",
+        "tables": 61
+      },
+      {
+        "id": "F2005B01717",
+        "url": "https://www.legislation.gov.au/F2005B01717/asmade/2003-01-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 12110,
+        "sha256": "e782f2ec32a0fabc156b6f96cedbdd0968ffb5298a05e270323d596119693b88",
+        "tables": 4
+      }
+    ],
+    "tableA": {
+      "rows": 1575,
+      "lives": 1191,
+      "referrals": 10
+    },
+    "tableB": {
+      "rows": 404,
+      "lives": 283,
+      "referrals": 0
+    }
+  },
+  {
+    "source": {
+      "sourceId": "TR200018C6",
+      "from": "2003-07-01",
+      "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20030625000001",
+      "format": "html",
+      "toExclusive": "2004-01-01",
+      "registeredOn": null,
+      "edition": "TR200018C6",
+      "coverageEvidence": "TR 2000/18 historical Tables A and B. Schedule date and amendments documented in the historical source guide.",
+      "column4": "dateOfApplication",
+      "seriesId": "TR2000/18"
+    },
+    "files": [
+      {
+        "id": "TR200018C6",
+        "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20030625000001",
+        "length": 1501046,
+        "sha256": "d9a40be50d0e3884255a4761644f8425d7c3b09f7e555b235f30e8c741327ca8",
+        "tables": 8
+      }
+    ],
+    "tableA": {
+      "rows": 1764,
+      "lives": 1391,
+      "referrals": 12
+    },
+    "tableB": {
+      "rows": 365,
+      "lives": 287,
+      "referrals": 0
+    }
+  },
+  {
+    "source": {
+      "sourceId": "TR200018C7",
+      "from": "2004-01-01",
+      "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20031217000001",
+      "format": "html",
+      "toExclusive": "2004-07-01",
+      "registeredOn": null,
+      "edition": "TR200018C7",
+      "coverageEvidence": "TR 2000/18 historical Tables A and B. Schedule date and amendments documented in the historical source guide.",
+      "column4": "dateOfApplication",
+      "seriesId": "TR2000/18"
+    },
+    "files": [
+      {
+        "id": "TR200018C7",
+        "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20031217000001",
+        "length": 1625952,
+        "sha256": "ac06cd092d9530f6554766685d6885c14e2f32bc55b87a7bb7cd50f8ba18d959",
+        "tables": 8
+      }
+    ],
+    "tableA": {
+      "rows": 1958,
+      "lives": 1548,
+      "referrals": 12
+    },
+    "tableB": {
+      "rows": 369,
+      "lives": 290,
+      "referrals": 0
+    }
+  },
+  {
+    "source": {
+      "sourceId": "TR200018C8",
+      "from": "2004-07-01",
+      "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20040628000001",
+      "format": "html-parts",
+      "toExclusive": "2004-10-01",
+      "registeredOn": null,
+      "edition": "TR200018C8",
+      "coverageEvidence": "TR 2000/18 historical Tables A and B. Schedule date and amendments documented in the historical source guide. Apply F2005B01633 and F2005B01626.",
+      "column4": "dateOfApplication",
+      "seriesId": "TR2000/18"
+    },
+    "files": [
+      {
+        "id": "TR200018C8",
+        "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20040628000001",
+        "length": 1531065,
+        "sha256": "f24d3de99cca114d1ae387a29fd0ad05d5f24d060eb97ae1f68bfce0637ad375",
+        "tables": 7
+      },
+      {
+        "id": "F2005B01633",
+        "url": "https://www.legislation.gov.au/F2005B01633/asmade/2004-06-15/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 1257187,
+        "sha256": "1be73ba67ef66e05f99b335fbf16302fe84f35414bb1ba290a978c63555167b9",
+        "tables": 58
+      },
+      {
+        "id": "F2005B01626",
+        "url": "https://www.legislation.gov.au/F2005B01626/asmade/2004-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 10299,
+        "sha256": "2f0de2e1681c228af0673425a82b3fb60341fafda54a4223fd054b8c13fc6751",
+        "tables": 2
+      }
+    ],
+    "tableA": {
+      "rows": 2255,
+      "lives": 1733,
+      "referrals": 13
+    },
+    "tableB": {
+      "rows": 419,
+      "lives": 321,
+      "referrals": 0
+    }
+  },
+  {
+    "source": {
+      "sourceId": "TR200018C8Q4",
+      "from": "2004-10-01",
+      "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20040628000001",
+      "format": "html-parts",
+      "toExclusive": "2005-01-01",
+      "registeredOn": null,
+      "edition": "TR200018C8Q4",
+      "coverageEvidence": "TR 2000/18 historical Tables A and B. Schedule date and amendments documented in the historical source guide. Apply F2005B01633 and F2005B01626 and F2005B01630.",
+      "column4": "dateOfApplication",
+      "seriesId": "TR2000/18"
+    },
+    "files": [
+      {
+        "id": "TR200018C8",
+        "url": "https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20040628000001",
+        "length": 1531065,
+        "sha256": "f24d3de99cca114d1ae387a29fd0ad05d5f24d060eb97ae1f68bfce0637ad375",
+        "tables": 7
+      },
+      {
+        "id": "F2005B01633",
+        "url": "https://www.legislation.gov.au/F2005B01633/asmade/2004-06-15/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 1257187,
+        "sha256": "1be73ba67ef66e05f99b335fbf16302fe84f35414bb1ba290a978c63555167b9",
+        "tables": 58
+      },
+      {
+        "id": "F2005B01626",
+        "url": "https://www.legislation.gov.au/F2005B01626/asmade/2004-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 10299,
+        "sha256": "2f0de2e1681c228af0673425a82b3fb60341fafda54a4223fd054b8c13fc6751",
+        "tables": 2
+      },
+      {
+        "id": "F2005B01630",
+        "url": "https://www.legislation.gov.au/F2005B01630/asmade/2004-09-20/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 15026,
+        "sha256": "78ea727fa222e0755d3908ca1689fb038a2a13a621babdd02e572240ea2dc73a",
+        "tables": 2
+      }
+    ],
+    "tableA": {
+      "rows": 2258,
+      "lives": 1736,
+      "referrals": 13
+    },
+    "tableB": {
+      "rows": 419,
+      "lives": 321,
+      "referrals": 0
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2009C00075",
+      "from": "2005-01-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2005-01-01/2005-01-01/text/1/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2005-07-01",
+      "registeredOn": "2009-01-27",
+      "edition": "F2009C00075",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2009C00075",
+        "url": "https://www.legislation.gov.au/F2005B01944/2005-01-01/2005-01-01/text/1/epub/OEBPS/document_1/document_1.html",
+        "length": 3147824,
+        "sha256": "35d66028a9b2824668d7168db379ee12e9a4fb399b3a8e6e59ffa1af0eaa6bbd",
+        "tables": 90
+      },
+      {
+        "id": "F2009C00075.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2005-01-01/2005-01-01/text/1/epub/OEBPS/document_2/document_2.html",
+        "length": 545082,
+        "sha256": "596eba53d2ab811c3ae82a7628fc004e9a4171c7162cd47defd2021c7b06f03b",
+        "tables": 26
+      }
+    ],
+    "tableA": {
+      "rows": 2421,
+      "lives": 1909,
+      "referrals": 16
+    },
+    "tableB": {
+      "rows": 426,
+      "lives": 324,
+      "referrals": 1
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2009C00076",
+      "from": "2005-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2005-07-01/2005-07-01/text/1/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2006-01-01",
+      "registeredOn": "2009-01-29",
+      "edition": "F2009C00076",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2009C00076",
+        "url": "https://www.legislation.gov.au/F2005B01944/2005-07-01/2005-07-01/text/1/epub/OEBPS/document_1/document_1.html",
+        "length": 3397073,
+        "sha256": "6e0d0f95af71d24dcc766ce2805a96f27fa309f1779100fa71636ccabc1122eb",
+        "tables": 92
+      },
+      {
+        "id": "F2009C00076.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2005-07-01/2005-07-01/text/1/epub/OEBPS/document_2/document_2.html",
+        "length": 583159,
+        "sha256": "56589f67f4cdfb010f83226b9a181824879bffbf3d1771e899a35bbdbeacf79b",
+        "tables": 27
+      }
+    ],
+    "tableA": {
+      "rows": 2628,
+      "lives": 2076,
+      "referrals": 23
+    },
+    "tableB": {
+      "rows": 452,
+      "lives": 342,
+      "referrals": 1
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2009C00099",
+      "from": "2006-01-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2006-01-01/2006-01-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2006-07-01",
+      "registeredOn": "2009-02-09",
+      "edition": "F2009C00099",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2009C00099",
+        "url": "https://www.legislation.gov.au/F2005B01944/2006-01-01/2006-01-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 3690626,
+        "sha256": "ab6a0cb9644ea500a63695b4685f75b4d8d0b6b317b4597d60d274af504da015",
+        "tables": 100
+      },
+      {
+        "id": "F2009C00099.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2006-01-01/2006-01-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 630604,
+        "sha256": "926d0f53a1d6ff270929a58700b1b86b6bc059aadfdb41a5d33e17a75ae369d9",
+        "tables": 27
+      }
+    ],
+    "tableA": {
+      "rows": 2829,
+      "lives": 2229,
+      "referrals": 26
+    },
+    "tableB": {
+      "rows": 463,
+      "lives": 351,
+      "referrals": 1
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2009C00132",
+      "from": "2006-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2006-07-01/2006-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2007-01-01",
+      "registeredOn": "2009-02-17",
+      "edition": "F2009C00132",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2009C00132",
+        "url": "https://www.legislation.gov.au/F2005B01944/2006-07-01/2006-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 4017951,
+        "sha256": "227c47e16fd31d10c6a118a89f3857f7dedb7d5a54b14b7a97d78c85a476f911",
+        "tables": 116
+      },
+      {
+        "id": "F2009C00132.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2006-07-01/2006-07-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 644817,
+        "sha256": "3f268412837681c0fee2d6432ab92eca035c93adacfdf21a8025d089e3d3d0b7",
+        "tables": 27
+      }
+    ],
+    "tableA": {
+      "rows": 3044,
+      "lives": 2326,
+      "referrals": 28
+    },
+    "tableB": {
+      "rows": 464,
+      "lives": 351,
+      "referrals": 1
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2009C00141",
+      "from": "2007-01-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2007-01-01/2007-01-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2007-07-01",
+      "registeredOn": "2009-02-19",
+      "edition": "F2009C00141",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2009C00141",
+        "url": "https://www.legislation.gov.au/F2005B01944/2007-01-01/2007-01-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 4287159,
+        "sha256": "9881ff1a837d48a4e9ffa73316682b26e90a339897b93b5e05691f201f174274",
+        "tables": 119
+      },
+      {
+        "id": "F2009C00141.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2007-01-01/2007-01-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 646438,
+        "sha256": "95edb654c9ff693bb6a3b7edb65aaa9240e824e596217105492a11ddd283fd2b",
+        "tables": 27
+      }
+    ],
+    "tableA": {
+      "rows": 3255,
+      "lives": 2484,
+      "referrals": 33
+    },
+    "tableB": {
+      "rows": 464,
+      "lives": 351,
+      "referrals": 1
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2009C00161",
+      "from": "2007-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2007-07-01/2007-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2008-07-01",
+      "registeredOn": "2009-03-05",
+      "edition": "F2009C00161",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2009C00161",
+        "url": "https://www.legislation.gov.au/F2005B01944/2007-07-01/2007-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 4555734,
+        "sha256": "f6a762876d7e2dca01f5d3318f2e04fd592f1a05ee3deed9a8276f2f0f6d66bd",
+        "tables": 124
+      },
+      {
+        "id": "F2009C00161.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2007-07-01/2007-07-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 646304,
+        "sha256": "f6ce8c99ef85d711e45449ce7daa2ab2230537d6d641a2fdc18f585746cb3b1e",
+        "tables": 27
+      }
+    ],
+    "tableA": {
+      "rows": 3465,
+      "lives": 2637,
+      "referrals": 34
+    },
+    "tableB": {
+      "rows": 464,
+      "lives": 351,
+      "referrals": 1
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2009C00180",
+      "from": "2008-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2008-07-01/2008-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2009-07-01",
+      "registeredOn": "2009-03-12",
+      "edition": "F2009C00180",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2009C00180",
+        "url": "https://www.legislation.gov.au/F2005B01944/2008-07-01/2008-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 5298041,
+        "sha256": "a05f480eb0442ef4bc0ebefb4eddb02b2ce6a94ba8855aaa7123638591908e32",
+        "tables": 131
+      },
+      {
+        "id": "F2009C00180.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2008-07-01/2008-07-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 748509,
+        "sha256": "f32d17e97497f9c8e1ce4df633dcf9a6a3427f72ed65db28d94357dc3f9f6811",
+        "tables": 30
+      }
+    ],
+    "tableA": {
+      "rows": 4034,
+      "lives": 3074,
+      "referrals": 35
+    },
+    "tableB": {
+      "rows": 532,
+      "lives": 402,
+      "referrals": 2
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2009C00392",
+      "from": "2009-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2009-07-01/2009-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2010-07-01",
+      "registeredOn": "2009-07-01",
+      "edition": "F2009C00392",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2009C00392",
+        "url": "https://www.legislation.gov.au/F2005B01944/2009-07-01/2009-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 5780400,
+        "sha256": "952b4881dfe158f3390010cd66c136f6252176e966ed8c0654cd9609bf973de1",
+        "tables": 138
+      },
+      {
+        "id": "F2009C00392.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2009-07-01/2009-07-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 739141,
+        "sha256": "bd05b2288fc42ac2c04a31b8746f95af1c2af880ea0208a6d3e8f1ea3f515d0a",
+        "tables": 28
+      }
+    ],
+    "tableA": {
+      "rows": 4376,
+      "lives": 3313,
+      "referrals": 41
+    },
+    "tableB": {
+      "rows": 534,
+      "lives": 404,
+      "referrals": 2
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2010C00429",
+      "from": "2010-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2010-07-01/2010-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2011-07-01",
+      "registeredOn": "2010-07-01",
+      "edition": "F2010C00429",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2010C00429",
+        "url": "https://www.legislation.gov.au/F2005B01944/2010-07-01/2010-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 6646005,
+        "sha256": "411d8d3c3aed9bc80d2324cd98b6d285c59894359329931bfdbf04cb5f4f380b",
+        "tables": 144
+      },
+      {
+        "id": "F2010C00429.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2010-07-01/2010-07-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 738449,
+        "sha256": "fc160e1fa3010b08bf3ec2fa4b3570cc10302c6eaaa6fbba495db237d4e4caf6",
+        "tables": 28
+      }
+    ],
+    "tableA": {
+      "rows": 5002,
+      "lives": 3830,
+      "referrals": 42
+    },
+    "tableB": {
+      "rows": 528,
+      "lives": 398,
+      "referrals": 2
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2011C00437",
+      "from": "2011-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2011-07-01/2011-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2012-07-01",
+      "registeredOn": "2011-07-11",
+      "edition": "F2011C00437",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2011C00437",
+        "url": "https://www.legislation.gov.au/F2005B01944/2011-07-01/2011-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 7843811,
+        "sha256": "e99566ab995c3c87d90ce59a897354a53a474c9e2d6af4e99587f962a3d537c1",
+        "tables": 155
+      },
+      {
+        "id": "F2011C00437.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2011-07-01/2011-07-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 752453,
+        "sha256": "9a7242802c98017f57aebdf85753a622d88158afe17336f260ca906d5076363e",
+        "tables": 28
+      }
+    ],
+    "tableA": {
+      "rows": 5877,
+      "lives": 4484,
+      "referrals": 58
+    },
+    "tableB": {
+      "rows": 566,
+      "lives": 425,
+      "referrals": 2
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2012C00414",
+      "from": "2012-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2012-07-01/2012-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2013-07-01",
+      "registeredOn": "2012-07-04",
+      "edition": "F2012C00414",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2012C00414",
+        "url": "https://www.legislation.gov.au/F2005B01944/2012-07-01/2012-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 8932725,
+        "sha256": "94875eeebd2a0f2d60fbb684384bc3721208ec8dcbf1eba9f92c958c9372befc",
+        "tables": 164
+      },
+      {
+        "id": "F2012C00414.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2012-07-01/2012-07-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 753650,
+        "sha256": "e3f7e94199185ec89141a305728e50d8243eb7e0c4c68826ecd5eb83a397be99",
+        "tables": 28
+      }
+    ],
+    "tableA": {
+      "rows": 6698,
+      "lives": 5146,
+      "referrals": 69
+    },
+    "tableB": {
+      "rows": 566,
+      "lives": 425,
+      "referrals": 2
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2013C00448",
+      "from": "2013-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2013-07-01/2013-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2014-07-01",
+      "registeredOn": "2013-07-09",
+      "edition": "F2013C00448",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2013C00448",
+        "url": "https://www.legislation.gov.au/F2005B01944/2013-07-01/2013-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 10244766,
+        "sha256": "b69b6b7d6b4e80c7fb3b48f1353d2d804a83181d84409372e9749332b7c4ec36",
+        "tables": 173
+      },
+      {
+        "id": "F2013C00448.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2013-07-01/2013-07-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 717733,
+        "sha256": "325f9f29bd6addaf757db3ff6e23b8152b0dac1e261ac8d663802530d678e921",
+        "tables": 27
+      }
+    ],
+    "tableA": {
+      "rows": 7274,
+      "lives": 5616,
+      "referrals": 77
+    },
+    "tableB": {
+      "rows": 513,
+      "lives": 380,
+      "referrals": 2
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2014C00867",
+      "from": "2014-07-01",
+      "url": "https://www.legislation.gov.au/F2005B01944/2014-07-01/2014-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html-parts",
+      "toExclusive": "2015-07-01",
+      "registeredOn": "2014-07-03",
+      "edition": "F2014C00867",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2005B01944",
+      "column4": "dateOfApplication",
+      "seriesId": "F2005B01944"
+    },
+    "files": [
+      {
+        "id": "F2014C00867",
+        "url": "https://www.legislation.gov.au/F2005B01944/2014-07-01/2014-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 10587444,
+        "sha256": "e0d9175eb9b1c74325a24532d794b6f637bc03320073169f5335897590157f7c",
+        "tables": 180
+      },
+      {
+        "id": "F2014C00867.2",
+        "url": "https://www.legislation.gov.au/F2005B01944/2014-07-01/2014-07-01/text/original/epub/OEBPS/document_2/document_2.html",
+        "length": 627124,
+        "sha256": "d828de37a65145d01a4efe6506c5fedc31133385125fc567d856f3fb2705d8c4",
+        "tables": 26
+      }
+    ],
+    "tableA": {
+      "rows": 7538,
+      "lives": 5831,
+      "referrals": 81
+    },
+    "tableB": {
+      "rows": 419,
+      "lives": 307,
+      "referrals": 2
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2015L00798",
+      "from": "2015-07-01",
+      "url": "https://www.legislation.gov.au/F2015L00798/asmade/2015-06-11/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html",
+      "toExclusive": "2016-07-01",
+      "registeredOn": "2015-06-11",
+      "edition": "asMade",
+      "coverageEvidence": "Section 2 commences on 1 July 2015. Version list at https://www.legislation.gov.au/Series/F2015L00798",
+      "column4": "dateOfApplication",
+      "seriesId": "F2015L00798"
+    },
+    "files": [
+      {
+        "id": "F2015L00798",
+        "url": "https://www.legislation.gov.au/F2015L00798/asmade/2015-06-11/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 9678308,
+        "sha256": "216d93ad09430cc04cf9f5f9db95f0551827f3f52b04010a4a043c45700075ee",
+        "tables": 196
+      }
+    ],
+    "tableA": {
+      "rows": 7768,
+      "lives": 6029,
+      "referrals": 85
+    },
+    "tableB": {
+      "rows": 442,
+      "lives": 308,
+      "referrals": 10
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2016C00690",
+      "from": "2016-07-01",
+      "url": "https://www.legislation.gov.au/F2015L00798/2016-07-01/2016-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html",
+      "toExclusive": "2017-07-01",
+      "registeredOn": "2016-07-01",
+      "edition": "C01",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2015L00798",
+      "column4": "dateOfApplication",
+      "seriesId": "F2015L00798"
+    },
+    "files": [
+      {
+        "id": "F2016C00690",
+        "url": "https://www.legislation.gov.au/F2015L00798/2016-07-01/2016-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 12549961,
+        "sha256": "6a2e0aed7548060f33837cb54fd0658108b9806f65b81e7049720795c9408618",
+        "tables": 201
+      }
+    ],
+    "tableA": {
+      "rows": 8013,
+      "lives": 6223,
+      "referrals": 105
+    },
+    "tableB": {
+      "rows": 477,
+      "lives": 334,
+      "referrals": 13
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2017C00490",
+      "from": "2017-07-01",
+      "url": "https://www.legislation.gov.au/F2015L00798/2017-07-01/2017-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html",
+      "toExclusive": "2018-07-01",
+      "registeredOn": "2017-07-03",
+      "edition": "C02",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2015L00798",
+      "column4": "dateOfApplication",
+      "seriesId": "F2015L00798"
+    },
+    "files": [
+      {
+        "id": "F2017C00490",
+        "url": "https://www.legislation.gov.au/F2015L00798/2017-07-01/2017-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 13035506,
+        "sha256": "b3d87b1c1b5807be38d675711958b1d81467895eb19a8bd5a8d9a974b946d6b3",
+        "tables": 202
+      }
+    ],
+    "tableA": {
+      "rows": 8334,
+      "lives": 6455,
+      "referrals": 132
+    },
+    "tableB": {
+      "rows": 478,
+      "lives": 335,
+      "referrals": 13
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2018C00408",
+      "from": "2018-07-01",
+      "url": "https://www.legislation.gov.au/F2015L00798/2018-07-01/2018-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html",
+      "toExclusive": "2019-07-01",
+      "registeredOn": "2018-07-02",
+      "edition": "C03",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2015L00798",
+      "column4": "dateOfApplication",
+      "seriesId": "F2015L00798"
+    },
+    "files": [
+      {
+        "id": "F2018C00408",
+        "url": "https://www.legislation.gov.au/F2015L00798/2018-07-01/2018-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 13488733,
+        "sha256": "2294170bcc9995dcfb22736aabe3db71fb6b00583e371847849b397132cb6cbd",
+        "tables": 205
+      }
+    ],
+    "tableA": {
+      "rows": 8597,
+      "lives": 6632,
+      "referrals": 154
+    },
+    "tableB": {
+      "rows": 478,
+      "lives": 334,
+      "referrals": 14
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2019C00589",
+      "from": "2019-07-01",
+      "url": "https://www.legislation.gov.au/F2015L00798/2019-07-01/2019-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html",
+      "toExclusive": "2020-04-14",
+      "registeredOn": "2019-07-24",
+      "edition": "C04",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2015L00798",
+      "column4": "dateOfApplication",
+      "seriesId": "F2015L00798"
+    },
+    "files": [
+      {
+        "id": "F2019C00589",
+        "url": "https://www.legislation.gov.au/F2015L00798/2019-07-01/2019-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 13847228,
+        "sha256": "8f51464f1abc6402a2d03309c0506e77e9993c119737117aca8dc4661e7621c7",
+        "tables": 212
+      }
+    ],
+    "tableA": {
+      "rows": 8793,
+      "lives": 6769,
+      "referrals": 182
+    },
+    "tableB": {
+      "rows": 485,
+      "lives": 340,
+      "referrals": 14
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2020C00333",
+      "from": "2020-04-14",
+      "url": "https://www.legislation.gov.au/F2015L00798/2020-04-14/2020-04-14/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html",
+      "toExclusive": "2020-07-01",
+      "registeredOn": "2020-04-24",
+      "edition": "C05",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2015L00798",
+      "column4": "dateOfApplication",
+      "seriesId": "F2015L00798"
+    },
+    "files": [
+      {
+        "id": "F2020C00333",
+        "url": "https://www.legislation.gov.au/F2015L00798/2020-04-14/2020-04-14/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 13950734,
+        "sha256": "4adeab3aab1f347e4779d385c4f17db0c696b3e68fda9c20186a3c5d23825cad",
+        "tables": 206
+      }
+    ],
+    "tableA": {
+      "rows": 8792,
+      "lives": 6769,
+      "referrals": 182
+    },
+    "tableB": {
+      "rows": 485,
+      "lives": 340,
+      "referrals": 14
+    }
+  },
+  {
+    "source": {
+      "sourceId": "F2020C00565",
+      "from": "2020-07-01",
+      "url": "https://www.legislation.gov.au/F2015L00798/2020-07-01/2020-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+      "format": "html",
+      "toExclusive": "2021-07-01",
+      "registeredOn": "2020-07-08",
+      "edition": "C06",
+      "coverageEvidence": "Compilation cover. Version list at https://www.legislation.gov.au/Series/F2015L00798",
+      "column4": "dateOfApplication",
+      "seriesId": "F2015L00798"
+    },
+    "files": [
+      {
+        "id": "F2020C00565",
+        "url": "https://www.legislation.gov.au/F2015L00798/2020-07-01/2020-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "length": 14326946,
+        "sha256": "42b0e4575e30ba8c477fafae53a7a6a621477c333d3a02ce3072b29378e9fb20",
+        "tables": 212
+      }
+    ],
+    "tableA": {
+      "rows": 9040,
+      "lives": 6955,
+      "referrals": 202
+    },
+    "tableB": {
+      "rows": 486,
+      "lives": 341,
+      "referrals": 14
+    }
+  }
+]

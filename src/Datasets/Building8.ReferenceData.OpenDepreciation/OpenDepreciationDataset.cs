@@ -54,14 +54,47 @@ public sealed class OpenDepreciationDataset(bool sample = false) : IReferenceDat
         return reader.ReadToEnd().ReplaceLineEndings("\n");
     }
 
+    /// <inheritdoc/>
+    public string? ReviewDigestFor(SourceEdition edition) =>
+        !Definition.Synthetic && HistoricalSchedules.Reviews.TryGetValue(edition.SourceId, out var review)
+            ? Wire.Digest(JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                review,
+                layout = review.IsRuling ? null : CompilationParser.LayoutDigest(edition.SourceId)
+            }, Wire.Json))
+            : Definition.ReviewDigest;
+
     /// <summary>Reads both logical schedules offline and classifies each physical schedule row.</summary>
     /// <param name="edition">Source metadata used to attribute evidence and check the column headings.</param>
-    /// <param name="bytes">Complete UTF-8 HTML bytes, up to 32 MiB.</param>
+    /// <param name="bytes">Complete HTML bytes in manifest order. Use <see cref="HistoricalSchedules.ReadAsync"/> for multipart editions.</param>
     /// <param name="cancellationToken">Cancels processing between blocks and rows.</param>
     /// <returns>Records, diagnostics and the row ledger. Blocking diagnostics disqualify the entire extraction.</returns>
     /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
-    public ParseResult Parse(SourceEdition edition, byte[] bytes, CancellationToken cancellationToken = default) =>
-        new ScheduleParser(Definition, edition).Read(bytes, cancellationToken);
+    public ParseResult Parse(SourceEdition edition, byte[] bytes, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (Definition.Synthetic || !HistoricalSchedules.Reviews.TryGetValue(edition.SourceId, out var review))
+            return new ScheduleParser(Definition, edition).Read(bytes, cancellationToken);
+        if (review.Source != edition)
+            return new([], [new("sourceMetadata", "Historical edition metadata differs from the reviewed source.")], []);
+        try
+        {
+            var parts = review.Split(bytes);
+            var parsed = review.IsRuling
+                ? EarlyParser.Parse(Definition, edition, parts[0], cancellationToken,
+                    review.Files.Zip(parts).Skip(1).ToDictionary(p => p.First.Id, p => p.Second))
+                : CompilationParser.Parse(Definition, edition, HistoricalSchedules.CombineBodies(parts), cancellationToken);
+            if (!review.IsRuling && parts.Length == 2)
+                parsed = review.LocateSecondVolume(parsed);
+            var diagnostics = parsed.Diagnostics.ToList();
+            review.Check(parsed, diagnostics);
+            return parsed with { Diagnostics = [.. diagnostics] };
+        }
+        catch (InvalidDataException ex)
+        {
+            return new([], [new("unreviewed", ex.Message)], []);
+        }
+    }
 
     /// <summary>Flattens the schedule payload for CSV and SQL without losing the exact fraction.</summary>
     /// <param name="record">A validated effective life or referral from this dataset.</param>

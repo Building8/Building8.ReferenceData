@@ -83,7 +83,7 @@ public static partial class FederalRegister
         IEnumerable<InventoryPart> documents)
     {
         var parts = documents.Where(p => p.TitleId == title.Id).ToLookup(p => p.Start);
-        var reviewed = Editions.Where(e => e.SeriesId == title.Id).Select(e => e.SourceId).ToHashSet();
+        var reviewed = HistoricalSchedules.AllEditions.Where(e => e.SeriesId == title.Id).Select(e => e.SourceId).ToHashSet();
         foreach (var version in versions.Where(v => v.TitleId == title.Id && v.Status == "InForce"))
         {
             var matches = parts[version.Start]

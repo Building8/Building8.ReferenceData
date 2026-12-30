@@ -13,5 +13,7 @@
     <EmbeddedResource Include="$(RepoRoot)schemas/cross-reference.v1.schema.json" LogicalName="cross-reference.v1.schema.json" />
     <EmbeddedResource Include="$(RepoRoot)sources/sources.json" LogicalName="sources.json" />
     <EmbeddedResource Include="$(RepoRoot)sources/review.json" LogicalName="review.json" />
+    <EmbeddedResource Include="$(RepoRoot)sources/history.json" LogicalName="history.json" />
+    <EmbeddedResource Include="$(RepoRoot)sources/compilation-layout.json" LogicalName="compilation-layout.json" />
   </ItemGroup>
 </Project>
