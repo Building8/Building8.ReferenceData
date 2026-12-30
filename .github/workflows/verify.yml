@@ -1,0 +1,38 @@
+name: Verify
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  offline:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore --locked-mode
+      - run: dotnet build -c Release --no-restore
+      - run: dotnet test -c Release --no-build
+      - run: dotnet pack -c Release --no-build --output artifacts/packages
+      - shell: pwsh
+        run: ./scripts/test-packages.ps1
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh deploy/azure/test-operator.sh
+      - run: |
+          az bicep build --file deploy/azure/main.bicep --stdout >/dev/null
+          az bicep build-params --file deploy/azure/example.bicepparam --stdout >/dev/null
+      - run: docker compose up -d --build
+      - run: |
+          curl -fsS --retry 15 --retry-connrefused http://127.0.0.1:5080/ready
+          curl -fsS 'http://127.0.0.1:5080/v1/datasets/sample.branches/records?branchCode=0011' | grep -F 'Central, East'
+          curl -fsS 'http://127.0.0.1:5080/v1/datasets/sample.effective-life/records?q=Fixed' | grep -F '"numerator":40'
+      - if: always()
+        run: docker compose down -v

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Building8.ReferenceData.OpenDepreciation</PackageId>
+    <Description>OpenDepreciation Australian effective life schedule adapter.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Core/Building8.ReferenceData.Abstractions/Building8.ReferenceData.Abstractions.csproj" />
+    <PackageReference Include="AngleSharp" />
+    <None Include="$(RepoRoot)README.md" Pack="true" PackagePath="/" />
+    <EmbeddedResource Include="$(RepoRoot)schemas/effective-life.v1.schema.json" LogicalName="effective-life.v1.schema.json" />
+    <EmbeddedResource Include="$(RepoRoot)schemas/cross-reference.v1.schema.json" LogicalName="cross-reference.v1.schema.json" />
+    <EmbeddedResource Include="$(RepoRoot)sources/sources.json" LogicalName="sources.json" />
+    <EmbeddedResource Include="$(RepoRoot)sources/review.json" LogicalName="review.json" />
+  </ItemGroup>
+</Project>

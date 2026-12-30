@@ -1,0 +1,51 @@
+{
+  "dataset": "au.ato.effective-life",
+  "publisher": "Australian Taxation Office",
+  "register": "Federal Register of Legislation",
+  "discovery": {
+    "root": "https://api.prod.legislation.gov.au/v1/",
+    "documentation": "https://api.prod.legislation.gov.au/swagger/index.html",
+    "policy": "https://www.legislation.gov.au/help-and-resources/using-the-legislation-register/data-share-and-reuse",
+    "terms": "https://www.legislation.gov.au/terms-of-use",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "earlierSeries": "https://www.legislation.gov.au/Series/F2015L00798",
+    "replacement": "https://www.legislation.gov.au/F2025L01097/asmade/text",
+    "dateGuidance": "https://www.legislation.gov.au/F2025L01097/asmade/2025-09-15/es/original/pdf"
+  },
+  "notes": "Bootstrap hints for three full texts. Verify coverage, currency, changes and rights at fetch time. A null end is unknown or open in this seed. Store actual bytes, digests, dates and evidence at import. Never ingest the explanatory statement as schedule data.",
+  "editions": [
+    {
+      "seriesId": "F2015L00798",
+      "sourceId": "F2021C00658",
+      "kind": "compilation",
+      "edition": "C07",
+      "registeredOn": "2021-07-14",
+      "from": "2021-07-01",
+      "toExclusive": "2022-07-01",
+      "column4": "dateOfApplication",
+      "html": "https://www.legislation.gov.au/F2015L00798/2021-07-01/2021-07-01/text/original/epub/OEBPS/document_1/document_1.html"
+    },
+    {
+      "seriesId": "F2015L00798",
+      "sourceId": "F2022C00749",
+      "kind": "compilation",
+      "edition": "C08",
+      "registeredOn": "2022-07-26",
+      "from": "2022-07-01",
+      "toExclusive": "2025-09-16",
+      "column4": "dateOfApplication",
+      "html": "https://www.legislation.gov.au/F2015L00798/2022-07-01/2022-07-01/text/1/epub/OEBPS/document_1/document_1.html"
+    },
+    {
+      "seriesId": "F2025L01097",
+      "sourceId": "F2025L01097",
+      "kind": "asMade",
+      "edition": "asMade",
+      "registeredOn": "2025-09-15",
+      "from": "2025-09-16",
+      "toExclusive": null,
+      "column4": "lastUpdated",
+      "html": "https://www.legislation.gov.au/F2025L01097/asmade/2025-09-15/text/original/epub/OEBPS/document_1/document_1.html"
+    }
+  ]
+}

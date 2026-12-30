@@ -1,0 +1,107 @@
+{
+  "synthetic": true,
+  "description": "All fixtures are invented. Keep them out of live releases. Counts describe life entries separately from cross-references. Absence is relative to a compared edition.",
+  "datasets": [
+    {
+      "dataset": "sample.effective-life",
+      "adapter": "au.ato.effective-life",
+      "editions": [
+        {
+          "sourceId": "SIM-1",
+          "file": "fixtures/ato/SIM-1.html",
+          "from": "2021-07-01",
+          "expected": "accepted"
+        },
+        {
+          "sourceId": "SIM-2",
+          "file": "fixtures/ato/SIM-2.html",
+          "from": "2022-07-01",
+          "expected": "accepted"
+        },
+        {
+          "sourceId": "SIM-3",
+          "file": "fixtures/ato/SIM-3.html",
+          "from": "2025-09-16",
+          "expected": "accepted"
+        },
+        {
+          "sourceId": "SIM-4",
+          "file": "fixtures/ato/SIM-4.html",
+          "from": "2026-07-01",
+          "expected": "blocked"
+        }
+      ],
+      "acceptedSnapshot": {
+        "lifeEntries": 7,
+        "tableAEntries": 4,
+        "tableBEntries": 3,
+        "crossReferences": 1
+      },
+      "comparisons": [
+        {
+          "from": "SIM-1",
+          "to": "SIM-2",
+          "lifeEntries": {
+            "added": 1,
+            "absent": 1,
+            "modified": 1,
+            "unchanged": 5
+          },
+          "assertions": [
+            "Portable under Finishing benches changes from 10 to 8. Portable under Fictional makers stays 7.",
+            "Stamp heads disappears. Yard sensors appears. Fixed stays exactly 40/3 years with both markers.",
+            "Both Status screens survive separately at 6 and 4 years. The separate reference to Signal lamps has no numeric life."
+          ]
+        },
+        {
+          "from": "SIM-2",
+          "to": "SIM-3",
+          "lifeEntries": {
+            "added": 0,
+            "absent": 0,
+            "modified": 0,
+            "unchanged": 7
+          },
+          "assertions": [
+            "Date column meaning changes. Preserve both meanings without reporting a life change.",
+            "Fixed and Portable switch positions. Reordering alone has no semantic effect."
+          ]
+        }
+      ],
+      "failure": "Import SIM-4 after SIM-3. The missing Table B blocks promotion. No history change, no inferred closure, SIM-3 remains selected."
+    },
+    {
+      "dataset": "sample.branches",
+      "adapter": "sample.branches",
+      "editions": [
+        {
+          "sourceId": "BR-1",
+          "file": "fixtures/branches/BR-1.csv",
+          "from": "2024-01-01",
+          "expected": "accepted"
+        },
+        {
+          "sourceId": "BR-2",
+          "file": "fixtures/branches/BR-2.csv",
+          "from": "2024-07-01",
+          "expected": "accepted"
+        }
+      ],
+      "comparisons": [
+        {
+          "from": "BR-1",
+          "to": "BR-2",
+          "branches": {
+            "added": 1,
+            "absent": 1,
+            "modified": 1,
+            "unchanged": 1
+          },
+          "assertions": [
+            "0010 changes from 30 to 35 hours. 0011 stays the same. Preserve the embedded comma. 0012 disappears. 0013 appears. Keep codes as strings."
+          ]
+        }
+      ]
+    }
+  ]
+}

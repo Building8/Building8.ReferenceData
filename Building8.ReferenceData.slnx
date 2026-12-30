@@ -1,0 +1,15 @@
+<Solution>
+  <Project Path="src/Core/Building8.ReferenceData.Abstractions/Building8.ReferenceData.Abstractions.csproj" />
+  <Project Path="src/Core/Building8.ReferenceData.Engine/Building8.ReferenceData.Engine.csproj" />
+  <Project Path="src/Core/Building8.ReferenceData.Storage.Sqlite/Building8.ReferenceData.Storage.Sqlite.csproj" />
+  <Project Path="src/Datasets/Building8.ReferenceData.OpenDepreciation/Building8.ReferenceData.OpenDepreciation.csproj" />
+  <Project Path="samples/SampleBranches/SampleBranches.csproj" />
+  <Project Path="src/Hosting/Building8.ReferenceData.Api/Building8.ReferenceData.Api.csproj" />
+  <Project Path="src/Hosting/Building8.ReferenceData.Mcp/Building8.ReferenceData.Mcp.csproj" />
+  <Project Path="src/Hosting/Building8.ReferenceData.Host/Building8.ReferenceData.Host.csproj" />
+  <Project Path="src/Tools/Building8.ReferenceData.Cli/Building8.ReferenceData.Cli.csproj" />
+  <Project Path="tests/Building8.ReferenceData.Engine.Tests/Building8.ReferenceData.Engine.Tests.csproj" />
+  <Project Path="tests/Building8.ReferenceData.OpenDepreciation.Tests/Building8.ReferenceData.OpenDepreciation.Tests.csproj" />
+  <Project Path="tests/Building8.ReferenceData.Integration.Tests/Building8.ReferenceData.Integration.Tests.csproj" />
+  <Project Path="tests/Building8.ReferenceData.Contract.Tests/Building8.ReferenceData.Contract.Tests.csproj" />
+</Solution>

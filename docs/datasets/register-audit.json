@@ -1,0 +1,220 @@
+{
+  "passed": true,
+  "failure": null,
+  "replay": false,
+  "checkedAt": "2026-12-29T23:32:37.983664+00:00",
+  "summaries": [
+    {
+      "source": {
+        "sourceId": "F2021C00658",
+        "from": "2021-07-01",
+        "url": "https://www.legislation.gov.au/F2015L00798/2021-07-01/2021-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+        "format": "html",
+        "toExclusive": "2022-07-01",
+        "registeredOn": "2021-07-14",
+        "edition": "C07",
+        "coverageEvidence": "Compilation cover and version list at https://www.legislation.gov.au/Series/F2015L00798",
+        "column4": "dateOfApplication",
+        "seriesId": "F2015L00798"
+      },
+      "downloadedAt": "2026-12-29T23:32:17.0154965+00:00",
+      "sha256": "3eb8037184354f1193ecd4a57cd7ee051c2875f9705ac88907ea2336905dc6a6",
+      "totals": [
+        {
+          "section": "A",
+          "rows": 9146,
+          "counts": {
+            "industry": 206,
+            "header": 195,
+            "effectiveLife": 6993,
+            "parent": 1539,
+            "crossReference": 208,
+            "note": 4,
+            "blank": 1
+          }
+        },
+        {
+          "section": "B",
+          "rows": 492,
+          "counts": {
+            "divider": 19,
+            "header": 19,
+            "parent": 95,
+            "effectiveLife": 345,
+            "crossReference": 14
+          }
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "reviewedLayout",
+          "message": "24 digest-bound indentation decisions in sources/review.json.",
+          "blocking": false
+        },
+        {
+          "code": "blank",
+          "message": "1 empty layout rows retained in ledger.",
+          "blocking": false
+        },
+        {
+          "code": "unresolvedReference",
+          "message": "222 referrals retained as text. No target link inferred.",
+          "blocking": false
+        }
+      ]
+    },
+    {
+      "source": {
+        "sourceId": "F2022C00749",
+        "from": "2022-07-01",
+        "url": "https://www.legislation.gov.au/F2015L00798/2022-07-01/2022-07-01/text/1/epub/OEBPS/document_1/document_1.html",
+        "format": "html",
+        "toExclusive": "2025-09-16",
+        "registeredOn": "2022-07-26",
+        "edition": "C08",
+        "coverageEvidence": "Compilation cover and version list at https://www.legislation.gov.au/Series/F2015L00798",
+        "column4": "dateOfApplication",
+        "seriesId": "F2015L00798"
+      },
+      "downloadedAt": "2026-12-29T23:32:27.0099117+00:00",
+      "sha256": "1786f13c023db21ca78464aeab284b72d3b6a4acc3ebcf370f48160e4aa85f8d",
+      "totals": [
+        {
+          "section": "A",
+          "rows": 9262,
+          "counts": {
+            "industry": 207,
+            "header": 196,
+            "effectiveLife": 7082,
+            "parent": 1550,
+            "crossReference": 222,
+            "note": 4,
+            "blank": 1
+          }
+        },
+        {
+          "section": "B",
+          "rows": 495,
+          "counts": {
+            "divider": 19,
+            "header": 19,
+            "parent": 95,
+            "effectiveLife": 348,
+            "crossReference": 14
+          }
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "reviewedLayout",
+          "message": "1 digest-bound indentation decisions in sources/review.json.",
+          "blocking": false
+        },
+        {
+          "code": "blank",
+          "message": "1 empty layout rows retained in ledger.",
+          "blocking": false
+        },
+        {
+          "code": "unresolvedReference",
+          "message": "236 referrals retained as text. No target link inferred.",
+          "blocking": false
+        }
+      ]
+    },
+    {
+      "source": {
+        "sourceId": "F2025L01097",
+        "from": "2025-09-16",
+        "url": "https://www.legislation.gov.au/F2025L01097/asmade/2025-09-15/text/original/epub/OEBPS/document_1/document_1.html",
+        "format": "html",
+        "toExclusive": null,
+        "registeredOn": "2025-09-15",
+        "edition": "asMade",
+        "coverageEvidence": "Section 2, commencement table, item 1 (day after registration). https://www.legislation.gov.au/F2025L01097/asmade/2025-09-15/es/original/pdf paragraph 5.",
+        "column4": "lastUpdated",
+        "seriesId": "F2025L01097"
+      },
+      "downloadedAt": "2026-12-29T23:32:36.9653968+00:00",
+      "sha256": "5309e8d33ccd148a1eab6ea93cbe471166ac26fe9f98b277bdffe9f99156a1d8",
+      "totals": [
+        {
+          "section": "A",
+          "rows": 9265,
+          "counts": {
+            "industry": 207,
+            "header": 196,
+            "effectiveLife": 7082,
+            "parent": 1550,
+            "crossReference": 222,
+            "blank": 4,
+            "note": 4
+          }
+        },
+        {
+          "section": "B",
+          "rows": 495,
+          "counts": {
+            "divider": 19,
+            "header": 19,
+            "parent": 95,
+            "effectiveLife": 348,
+            "crossReference": 14
+          }
+        }
+      ],
+      "diagnostics": [
+        {
+          "code": "blank",
+          "message": "4 empty layout rows retained in ledger.",
+          "blocking": false
+        },
+        {
+          "code": "unresolvedReference",
+          "message": "236 referrals retained as text. No target link inferred.",
+          "blocking": false
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "from": "F2021C00658",
+      "to": "F2022C00749",
+      "counts": {
+        "effectiveLife": {
+          "added": 156,
+          "absent": 64,
+          "modified": 1,
+          "unchanged": 7273
+        },
+        "crossReference": {
+          "added": 15,
+          "absent": 1,
+          "modified": 0,
+          "unchanged": 221
+        }
+      },
+      "unresolved": 65
+    },
+    {
+      "from": "F2022C00749",
+      "to": "F2025L01097",
+      "counts": {
+        "effectiveLife": {
+          "added": 37,
+          "absent": 37,
+          "modified": 1,
+          "unchanged": 7392
+        },
+        "crossReference": {
+          "added": 2,
+          "absent": 2,
+          "modified": 1,
+          "unchanged": 233
+        }
+      },
+      "unresolved": 39
+    }
+  ]
+}

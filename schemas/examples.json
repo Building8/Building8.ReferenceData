@@ -1,0 +1,72 @@
+[
+  {
+    "dataset": "sample.effective-life",
+    "recordType": "effectiveLife",
+    "schemaVersion": 1,
+    "id": "bench-portable-example",
+    "label": "Portable",
+    "data": {
+      "table": "A",
+      "industry": {
+        "label": "Imaginary workshops",
+        "codeRanges": [
+          {
+            "from": "01110",
+            "to": "01119"
+          },
+          {
+            "from": "08100",
+            "to": "08100"
+          }
+        ]
+      },
+      "path": [
+        "Finishing benches"
+      ],
+      "lifeYears": {
+        "numerator": 8,
+        "denominator": 1
+      },
+      "markers": [
+        "*"
+      ],
+      "sourceDate": {
+        "kind": "dateOfApplication",
+        "value": "2022-07-01"
+      }
+    },
+    "evidence": [
+      {
+        "sourceId": "SIM-2",
+        "locator": {
+          "tableIndex": 1,
+          "rowIndex": 4
+        },
+        "raw": {
+          "life": "8",
+          "markers": "*",
+          "date": "1 Jul 2022"
+        }
+      }
+    ]
+  },
+  {
+    "dataset": "sample.branches",
+    "recordType": "branch",
+    "schemaVersion": 1,
+    "id": "0010",
+    "label": "Acacia",
+    "data": {
+      "branchCode": "0010",
+      "weeklyHours": 35
+    },
+    "evidence": [
+      {
+        "sourceId": "BR-2",
+        "locator": {
+          "rowIndex": 4
+        }
+      }
+    ]
+  }
+]

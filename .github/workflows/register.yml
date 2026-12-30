@@ -1,0 +1,17 @@
+name: Verify Register sources
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore --locked-mode
+      - run: dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests --no-restore -c Release -p:VerifyRegister=true --filter Category=Register
+      - if: always()
+        run: cat artifacts/register-audit.json

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Core/Building8.ReferenceData.Abstractions/Building8.ReferenceData.Abstractions.csproj" />
+    <ProjectReference Include="../../src/Core/Building8.ReferenceData.Engine/Building8.ReferenceData.Engine.csproj" />
+    <ProjectReference Include="../../src/Core/Building8.ReferenceData.Storage.Sqlite/Building8.ReferenceData.Storage.Sqlite.csproj" />
+    <ProjectReference Include="../../src/Datasets/Building8.ReferenceData.OpenDepreciation/Building8.ReferenceData.OpenDepreciation.csproj" />
+    <ProjectReference Include="../../samples/SampleBranches/SampleBranches.csproj" />
+    <Using Include="Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

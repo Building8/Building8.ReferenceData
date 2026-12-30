@@ -1,0 +1,7 @@
+{
+  "sourceId": "BR-1",
+  "from": "2024-01-01",
+  "url": "fixtures/branches/BR-1.csv",
+  "format": "csv",
+  "coverageEvidence": "Synthetic branch example from tests/Fixtures/cases.json."
+}

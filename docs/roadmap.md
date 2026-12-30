@@ -1,0 +1,6 @@
+# Priorities
+
+1. **New and revised editions.** Extend the review workflow to compare publisher metadata, digests, independent row counts and proposed lineage for the next actual edition. Accept it only after checking complete parts, date headings, attribution and representative records. Keep unsupported multipart, archive and PDF layouts blocked until independently tested.
+2. **Operations before hosting.** With separate authorization, verify managed identity separation, conditional Blob pointer conflicts, access policies, refresh failures and rollback in an isolated Azure environment. Verify cursors survive routing to a second replica and a rolling update. Collect redistribution notices for the exact images before shipping them.
+3. **Larger collections.** Benchmark a full rebuild and comparison on a documented memory budget. Compare the current in-memory approach with streaming joins and incremental indexes. Require identical release hashes and query results before changing the implementation.
+4. **Optional Parquet.** Add a typed snapshot export if requested. Round-trip every record, range, leading zero, nullable date and exact fractional pair against the canonical NDJSON. Keep CSV and SQLite as first-class downloads.

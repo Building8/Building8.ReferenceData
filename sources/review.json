@@ -1,0 +1,50 @@
+[
+  {
+    "sourceId": "F2021C00658",
+    "sha256": "3eb8037184354f1193ecd4a57cd7ee051c2875f9705ac88907ea2336905dc6a6",
+    "tableA": { "rows": 9146, "lives": 6993 },
+    "tableB": { "rows": 492, "lives": 345 },
+    "exceptions": [
+      {"position":"3:6","expectedIndent":2,"reason":"Chemical spraying group followed by general and self-propelled siblings. See C08, 3:5–7."},
+      {"position":"13:66","expectedIndent":1,"reason":"Cow comfort group, then two children at depth two. See C08, 13:66–68."},
+      {"position":"41:35","expectedIndent":2,"reason":"Laboratory equipment referral belongs beside penetrometers. See C08, 41:34–36."},
+      {"position":"48:125","expectedIndent":2,"reason":"Bottling heading has same tab count as its three children. Compare as-made, 49:125–128."},
+      {"position":"54:12","expectedIndent":2,"reason":"Automated and manual bottle fillers are siblings. Compare C08, 54:11–13."},
+      {"position":"54:24","expectedIndent":1,"reason":"Support assets include this referral and following equipment. Compare C08, 54:20–34."},
+      {"position":"104:63","expectedIndent":3,"reason":"Floor and overhead conveyor siblings. Compare C08, 104:62–64."},
+      {"position":"136:48","expectedIndent":2,"reason":"Coin counters under cash handling. See C08, 136:47–50."},
+      {"position":"136:49","expectedIndent":2,"reason":"Note counters under cash handling. See C08, 136:47–50."},
+      {"position":"144:12","expectedIndent":2,"reason":"Freight heading within trackwork. Compare C08, 144:11–17."},
+      {"position":"144:16","expectedIndent":2,"reason":"Heavier freight within trackwork. Compare C08, 144:11–17."},
+      {"position":"165:6","expectedIndent":1,"reason":"Flat cash handling block. Compare the same grouping at C08, 165:5–10."},
+      {"position":"165:7","expectedIndent":1,"reason":"Flat cash handling block. Compare the same grouping at C08, 165:5–10."},
+      {"position":"165:8","expectedIndent":1,"reason":"Flat cash handling block. Compare the same grouping at C08, 165:5–10."},
+      {"position":"165:9","expectedIndent":1,"reason":"Flat cash handling block. Compare the same grouping at C08, 165:5–10."},
+      {"position":"165:10","expectedIndent":1,"reason":"Flat cash handling block. Compare the same grouping at C08, 165:5–10."},
+      {"position":"165:13","expectedIndent":1,"reason":"Flat safes block. Compare the same grouping at C08, 165:12–16."},
+      {"position":"165:14","expectedIndent":1,"reason":"Flat safes block. Compare the same grouping at C08, 165:12–16."},
+      {"position":"165:15","expectedIndent":1,"reason":"Flat safes block. Compare the same grouping at C08, 165:12–16."},
+      {"position":"165:16","expectedIndent":1,"reason":"Flat safes block. Compare the same grouping at C08, 165:12–16."},
+      {"position":"165:18","expectedIndent":1,"reason":"Flat security block. Compare the same grouping at C08, 165:17–19."},
+      {"position":"165:19","expectedIndent":1,"reason":"Flat security block. Compare the same grouping at C08, 165:17–19."},
+      {"position":"176:26","expectedIndent":1,"reason":"Equipment grouping continues across rotary vehicles. See C08, 176:25–27."},
+      {"position":"185:6","expectedIndent":2,"reason":"Imaging systems grouped with intensifiers. See C08, 185:5–8."}
+    ]
+  },
+  {
+    "sourceId": "F2022C00749",
+    "sha256": "1786f13c023db21ca78464aeab284b72d3b6a4acc3ebcf370f48160e4aa85f8d",
+    "tableA": { "rows": 9262, "lives": 7082 },
+    "tableB": { "rows": 495, "lives": 348 },
+    "exceptions": [
+      {"position":"48:125","expectedIndent":2,"reason":"Bottling heading has same tab count as its three children. Compare as-made, 49:125–128."}
+    ]
+  },
+  {
+    "sourceId": "F2025L01097",
+    "sha256": "5309e8d33ccd148a1eab6ea93cbe471166ac26fe9f98b277bdffe9f99156a1d8",
+    "tableA": { "rows": 9265, "lives": 7082 },
+    "tableB": { "rows": 495, "lives": 348 },
+    "exceptions": []
+  }
+]

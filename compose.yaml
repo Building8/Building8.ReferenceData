@@ -1,0 +1,24 @@
+services:
+  operator:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      target: cli
+    command: ["demo", "--root", "/data"]
+    volumes: ["catalogue:/data"]
+    network_mode: none
+  host:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      target: host
+    depends_on:
+      operator:
+        condition: service_completed_successfully
+    command: ["--root", "/data", "--sample", "--urls", "http://0.0.0.0:8080"]
+    ports: ["127.0.0.1:${REFERENCE_PORT:-5080}:8080"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    volumes: ["catalogue:/data:ro"]
+volumes:
+  catalogue: {}

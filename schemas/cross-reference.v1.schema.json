@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "data for crossReference v1",
+  "type": "object",
+  "properties": {
+    "table": {
+      "enum": [
+        "A",
+        "B"
+      ]
+    },
+    "industry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "codeRanges": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "label",
+            "codeRanges"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "path": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "targetText": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "table",
+    "industry",
+    "path",
+    "targetText"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "table": {
+            "const": "A"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "industry": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "industry": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

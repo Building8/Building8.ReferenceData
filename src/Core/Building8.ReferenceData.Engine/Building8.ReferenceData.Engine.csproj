@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Building8.ReferenceData.Engine</PackageId>
+    <Description>Immutable releases, comparison, history and catalogue reads.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Building8.ReferenceData.Engine.Tests" />
+    <ProjectReference Include="../../../src/Core/Building8.ReferenceData.Abstractions/Building8.ReferenceData.Abstractions.csproj" />
+    <PackageReference Include="JsonSchema.Net" />
+    <None Include="$(RepoRoot)README.md" Pack="true" PackagePath="/" />
+    <EmbeddedResource Include="$(RepoRoot)schemas/record.schema.json" LogicalName="record.schema.json" />
+  </ItemGroup>
+</Project>

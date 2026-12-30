@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "data for branch v1",
+  "type": "object",
+  "properties": {
+    "branchCode": {
+      "type": "string",
+      "pattern": "^[0-9]{4}$"
+    },
+    "weeklyHours": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 168
+    }
+  },
+  "required": [
+    "branchCode",
+    "weeklyHours"
+  ],
+  "additionalProperties": false
+}

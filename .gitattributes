@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cs text eol=lf
+*.json text eol=lf
+*.csv -text
+# The sample CSVs preserve the original CRLF bytes used for their source hashes.
+tests/Fixtures/fixtures/branches/*.csv whitespace=cr-at-eol
+*.html -text
+*.sh text eol=lf
+*.md text eol=lf

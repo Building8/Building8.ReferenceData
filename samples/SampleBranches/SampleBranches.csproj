@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/Core/Building8.ReferenceData.Abstractions/Building8.ReferenceData.Abstractions.csproj" />
+    <EmbeddedResource Include="$(RepoRoot)schemas/branch.v1.schema.json" LogicalName="branch.v1.schema.json" />
+  </ItemGroup>
+</Project>
