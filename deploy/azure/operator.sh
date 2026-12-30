@@ -8,20 +8,40 @@ fail() {
     exit 2
 }
 
+check_release_id() {
+    case "$1" in *[!0-9a-f]*) fail 'Invalid release ID.' ;; esac
+    [ "${#1}" -eq 64 ] || fail 'Expected a SHA-256 release ID.'
+}
+
 : "${SOURCE_ID:?Specify a reviewed source ID}"
 approved=${APPROVED_RELEASE:-}
 expected=${EXPECTED_ETAG:-}
 
+# Validate all overrides before fetching an existing catalogue or importing a source.
 if [ -n "$approved" ]; then
     : "${BlobContainer:?Specify the managed-identity container URL}"
-    case "$approved" in *[!0-9a-f]*) fail 'Invalid release ID.' ;; esac
-    [ "${#approved}" -eq 64 ] || fail 'Expected a SHA-256 release ID.'
+    check_release_id "$approved"
     case "$expected" in
-        new|'"0x'*'"') ;;
+        new) ;;
+        '"0x'*'"')
+            hex=${expected#'"0x'}
+            hex=${hex%'"'}
+            case "$hex" in ''|*[!0-9A-Fa-f]*) fail 'Invalid hexadecimal ETag.' ;; esac
+            ;;
         *) fail 'Specify the quoted current.json ETag or new for an empty container.' ;;
     esac
 elif [ -n "$expected" ]; then
     fail 'An ETag requires a reviewed release ID.'
+fi
+
+set -- import --source "$SOURCE_ID"
+if [ -n "${SUPERSEDES:-}" ] || [ -n "${CORRECTION_REASON:-}" ]; then
+    check_release_id "${SUPERSEDES:-}"
+    case "${CORRECTION_REASON:-}" in
+        *[![:space:]]*) ;;
+        *) fail 'Missing correction reason.' ;;
+    esac
+    set -- "$@" --supersedes "$SUPERSEDES" --reason "$CORRECTION_REASON"
 fi
 
 root=${TMPDIR:-/tmp}/catalogue
@@ -34,10 +54,6 @@ if [ -n "$approved" ] && [ "$expected" != new ]; then
     catalogue_cli blob-refresh --container "$BlobContainer"
 fi
 
-set -- import --source "$SOURCE_ID"
-if [ -n "${SUPERSEDES:-}" ] || [ -n "${CORRECTION_REASON:-}" ]; then
-    set -- "$@" --supersedes "${SUPERSEDES:?Missing previous release ID}" --reason "${CORRECTION_REASON:?Missing correction reason}"
-fi
 catalogue_cli "$@"
 
 # Default stage-only execution prints the quality report and exits. An approved

@@ -79,7 +79,7 @@ public static class ReferenceDataApi
             string[] reserved = ["q", "type", "release", "asOf", "limit", "cursor"];
             var filters = http.Request.Query.Where(p => !reserved.Contains(p.Key, StringComparer.OrdinalIgnoreCase))
                 .ToDictionary(p => p.Key, p => p.Value.ToString());
-            var query = new SearchQuery(q, type, release, asOf, filters, limit ?? 50, cursor);
+            var query = new SearchQuery(q, type, release, asOf, filters, limit ?? PageSize.Default, cursor);
             return Json(http, data.SearchRecords(d, query, http.RequestAborted));
         }).WithSummary("Search published records")
           .WithDescription("Supply release or asOf (YYYY-MM-DD). Pass declared filters as extra query keys. Repeat the same query with nextCursor as cursor. " + notice);
@@ -103,7 +103,7 @@ public static class ReferenceDataApi
             string from, string to, bool? full, int? limit, string? cursor) =>
         {
             AllowOnly(http, "from", "to", "full", "limit", "cursor");
-            return Json(http, data.CompareReleases(d, from, to, full ?? false, limit ?? 50, cursor, http.RequestAborted));
+            return Json(http, data.CompareReleases(d, from, to, full ?? false, limit ?? PageSize.Default, cursor, http.RequestAborted));
         }).WithSummary("Compare two releases within one dataset")
           .WithDescription("Match from and to release IDs to their attributions in sources. " + notice);
 

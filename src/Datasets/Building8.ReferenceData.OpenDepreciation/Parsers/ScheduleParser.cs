@@ -31,9 +31,9 @@ internal sealed class ScheduleParser(DatasetDefinition dataset, SourceEdition so
     public ParseResult Read(byte[] bytes, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        if (bytes.Length is 0 or > 32 * 1024 * 1024 || bytes.AsSpan().StartsWith("%PDF"u8) ||
+        if (bytes.Length is 0 or > OpenDepreciationDataset.MaxHtmlBytes || bytes.AsSpan().StartsWith("%PDF"u8) ||
             bytes.AsSpan().StartsWith("PK"u8))
-            return new([], [new("unsupported", "Expected complete UTF-8 HTML up to 32 MiB.")], []);
+            return new([], [new("unsupported", $"Expected complete UTF-8 HTML up to {OpenDepreciationDataset.MaxHtmlBytes / (1024 * 1024)} MiB.")], []);
         string html;
         try { html = new UTF8Encoding(false, true).GetString(bytes); }
         catch (DecoderFallbackException)

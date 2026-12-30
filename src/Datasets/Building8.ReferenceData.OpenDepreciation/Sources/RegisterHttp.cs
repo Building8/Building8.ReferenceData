@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Reflection;
 using System.Text.Json;
 using Building8.ReferenceData.Abstractions;
 
@@ -7,6 +8,14 @@ namespace Building8.ReferenceData.OpenDepreciation;
 
 internal static class RegisterHttp
 {
+    internal const string ApiHost = "api.prod.legislation.gov.au";
+    internal const string WebHost = "www.legislation.gov.au";
+
+    // Identify the software build, including nightly versions, without disclosing source revision metadata.
+    internal static readonly ProductInfoHeaderValue UserAgent = new("Building8.ReferenceData",
+        typeof(RegisterHttp).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion.Split('+')[0] ?? typeof(RegisterHttp).Assembly.GetName().Version!.ToString(3));
+
     internal sealed record Response(byte[] Bytes, DateTimeOffset DownloadedAt, string? ETag, DateTimeOffset? LastModified);
     internal sealed record CacheEntry(string Url, string Digest, DateTimeOffset DownloadedAt, string? ETag, DateTimeOffset? LastModified);
 
@@ -22,7 +31,7 @@ internal static class RegisterHttp
 
     public static async Task<Download> DownloadAsync(SourceEdition source, string cacheDirectory, CancellationToken token)
     {
-        const int limit = 32 * 1024 * 1024;
+        const int limit = OpenDepreciationDataset.MaxHtmlBytes;
         Directory.CreateDirectory(cacheDirectory);
         var path = Path.Combine(cacheDirectory, source.SourceId + ".json");
         CacheEntry? entry = null;
@@ -66,27 +75,24 @@ internal static class RegisterHttp
         var ruling = uri.Host == "www.ato.gov.au" && uri.AbsolutePath == "/law/view/document" &&
             uri.Query.StartsWith("?docid=TXR/TR200018/NAT/ATO/00001&PiT=", StringComparison.Ordinal);
         if (uri.Scheme != "https" || !uri.IsDefaultPort || uri.UserInfo.Length != 0 ||
-            !ruling && uri.Host is not ("www.legislation.gov.au" or "api.prod.legislation.gov.au"))
+            !ruling && uri.Host is not (WebHost or ApiHost))
             throw new InvalidDataException("Only reviewed Register and ATO source addresses are supported.");
         for (int attempt = 0; ; attempt++)
         {
-            if (uri.Host == "www.legislation.gov.au" || ruling) await RespectDelayAsync(token);
+            if (uri.Host == WebHost || ruling) await RespectDelayAsync(token);
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
             timeout.CancelAfter(TimeSpan.FromSeconds(45));
             using var request = new HttpRequestMessage(HttpMethod.Get, uri);
-            request.Headers.UserAgent.ParseAdd("Building8.ReferenceData/0.1");
+            request.Headers.UserAgent.Add(UserAgent);
             if (cache?.ETag is { } tag) request.Headers.IfNoneMatch.Add(EntityTagHeaderValue.Parse(tag));
             request.Headers.IfModifiedSince = cache?.LastModified;
             using var response = await Client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
             if (cache != null && response.StatusCode == HttpStatusCode.NotModified) return null;
-            if (attempt == 0 && (int)response.StatusCode is 429 or 502 or 503 or 504)
+            if (attempt == 0 && (int)response.StatusCode is 429 or 502 or 503 or 504 &&
+                RetryDelay(response.Headers.RetryAfter, DateTimeOffset.UtcNow) is { } delay)
             {
-                var delay = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(10);
-                if (delay <= TimeSpan.FromSeconds(30))
-                {
-                    await Task.Delay(delay, token);
-                    continue;
-                }
+                await Task.Delay(delay, token);
+                continue;
             }
             response.EnsureSuccessStatusCode();
             if (response.Content.Headers.ContentLength > limit) throw new InvalidDataException("Register response too large.");
@@ -101,6 +107,14 @@ internal static class RegisterHttp
             }
             return new(output.ToArray(), DateTimeOffset.UtcNow, response.Headers.ETag?.ToString(), response.Content.Headers.LastModified);
         }
+    }
+
+    // Retry-After can be a duration or a date. Fail rather than retry earlier than the publisher requested.
+    internal static TimeSpan? RetryDelay(RetryConditionHeaderValue? retryAfter, DateTimeOffset now)
+    {
+        var delay = retryAfter?.Delta ?? (retryAfter?.Date - now) ?? TimeSpan.FromSeconds(10);
+        if (delay > TimeSpan.FromSeconds(30)) return null;
+        return delay < TimeSpan.Zero ? TimeSpan.Zero : delay;
     }
 
     static async Task RespectDelayAsync(CancellationToken token)

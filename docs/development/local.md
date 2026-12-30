@@ -33,6 +33,22 @@ Run **one** command. Keep this terminal open while you use the service.
 
 The scripts restore missing dependencies, build in Release mode, load the fixtures and start the server. With Docker the operator finishes with exit code 0 before the host starts. When [readiness](http://127.0.0.1:5080/ready) shows `"ready":true`, open [the catalogue](http://127.0.0.1:5080/v1/datasets). Look for `sample.effective-life` and `sample.branches`. The server listens on your own machine.
 
+### Optional custom port and data folder
+
+Stop the first demo with **Ctrl+C** before starting another. Both scripts read `REFERENCE_PORT` and `REFERENCE_DEMO_ROOT`. A relative folder starts at the repository root. Here is how to use port 5082 and a separate folder for this run.
+
+```powershell
+pwsh -File ./demo.ps1 -Port 5082 -Root 'artifacts/second demo'
+```
+
+```sh
+REFERENCE_PORT=5082 REFERENCE_DEMO_ROOT='artifacts/second demo' sh demo.sh
+```
+
+PowerShell arguments take precedence over the environment. Open [readiness on port 5082](http://127.0.0.1:5082/ready) and use 5082 in place of 5080 for the examples below. For Docker, set `REFERENCE_PORT` in the launching shell and keep using `docker compose up --build`. Compose stores its data in a named volume. The [configuration reference](../hosting/host.md#configuration) covers all overrides, including the separate production root.
+
+To save Docker preferences across terminals, copy [`.env.example`](../../.env.example) to `.env` beside `compose.yaml` if you do not already have one. Edit the local copy, run `docker compose config` to inspect the resolved settings, then start Compose. A shell variable takes precedence over the corresponding file entry. Git ignores `.env`. Keep credentials out of both files.
+
 ## 3. Look up a record and see what changed
 
 Open [Fixed](http://127.0.0.1:5080/v1/datasets/sample.effective-life/records?q=Fixed&release=SIM-2) in your browser. Look for `lifeYears`. The numerator 40 and denominator 3 preserve the exact fraction. The first evidence locator points to physical table 1, row 5. [Branch 0011](http://127.0.0.1:5080/v1/datasets/sample.branches/records?branchCode=0011) should read **Central, East**.
@@ -85,7 +101,7 @@ Get-Item artifacts/SIM-2.csv
 
 Alternatively open [the release list](http://127.0.0.1:5080/v1/datasets/sample.effective-life/releases) and copy the relative URL for `effective-life.excel.csv`. Append it to `http://127.0.0.1:5080` in your browser to download the file. In Excel choose **Data → From Text/CSV**, pick UTF-8, choose **Transform Data** and set code, ID and date columns to **Text** before loading. Keep leading zeroes. For the original values use `records.ndjson`, one JSON record per line. The spreadsheet version protects against formula-like text.
 
-Press **Ctrl+C** in terminal 1. Docker users can now run `docker compose down` to remove the containers and retain the named volume. Run the same startup command to return later. The .NET scripts keep data in `artifacts/demo`. Docker keeps its own copy in a volume.
+Press **Ctrl+C** in terminal 1. Docker users can now run `docker compose down` to remove the containers and retain the named volume. Run the same startup command to return later. The .NET scripts keep data in `artifacts/demo` by default. Docker keeps its own copy in a volume.
 
 ## 5. Build, test and use the CLI
 
@@ -103,12 +119,12 @@ dotnet $cli --help
 Expect a successful build and four passing test projects. The default tests exercise local listeners and use no government website. To create the demo without starting a server, inspect its active database and read a record directly, run the following.
 
 ```powershell
-dotnet $cli demo --root artifacts/demo
+dotnet $cli demo
 (dotnet $cli status --sample | ConvertFrom-Json).database
 dotnet $cli search --sample --q Fixed --release SIM-2
 ```
 
-Open the printed `catalogue.sqlite` path read-only and try the [SQLite queries](sqlite.md). Look in `artifacts/demo/releases/<releaseId>/` for exports and checksums. To serve this existing store again use `dotnet $hostDll --sample --root artifacts/demo` and press **Ctrl+C** when finished. [AGENTS.md](../../AGENTS.md) also gives the package and clean-checkout tests.
+Open the printed `catalogue.sqlite` path read-only and try the [SQLite queries](sqlite.md). Look in `artifacts/demo/releases/<releaseId>/` for exports and checksums if using the default folder. To serve this existing store again use `dotnet $hostDll --sample` and press **Ctrl+C** when finished. To use a custom root, set `REFERENCE_DEMO_ROOT` in the terminal running these commands or supply the same `--root` to each one. [AGENTS.md](../../AGENTS.md) also gives the package and clean-checkout tests.
 
 ## 6. Import and serve an official edition
 

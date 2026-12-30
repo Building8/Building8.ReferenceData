@@ -28,12 +28,20 @@ public static class OpenDepreciationRegistration
 /// </param>
 public sealed class OpenDepreciationDataset(bool sample = false) : IReferenceDataset
 {
+    /// <summary>Stable dataset identifier for the reviewed Australian schedules.</summary>
+    public const string ProductionId = "au.ato.effective-life";
+
+    /// <summary>Stable identifier for the separate synthetic demonstration catalogue.</summary>
+    public const string SampleId = "sample.effective-life";
+
+    internal const int MaxHtmlBytes = 32 * 1024 * 1024;
+    const string TimeZoneId = "Australia/Sydney";
     static readonly Column[] Scope = [new("table"), new("industry"), new("codeRanges"), new("parentPath")];
 
     /// <summary>Gets the record schemas, filters, flat views, identity policy and Australian date basis.</summary>
     public DatasetDefinition Definition { get; } = new(
-        sample ? "sample.effective-life" : "au.ato.effective-life",
-        sample ? "Synthetic effective lives" : "OpenDepreciation", "0.1.0", "Australia/Sydney", sample,
+        sample ? SampleId : ProductionId,
+        sample ? "Synthetic effective lives" : "OpenDepreciation", "0.1.0", TimeZoneId, sample,
         [
             new("effectiveLife", 1, "effective-life", Resource("effective-life.v1.schema.json"),
                 "effective_lives", "effective_life_history",
@@ -53,6 +61,10 @@ public sealed class OpenDepreciationDataset(bool sample = false) : IReferenceDat
         using var reader = new StreamReader(typeof(OpenDepreciationDataset).Assembly.GetManifestResourceStream(name)!);
         return reader.ReadToEnd().ReplaceLineEndings("\n");
     }
+
+    internal static string DownloadDate(DateTimeOffset downloadedAt) =>
+        TimeZoneInfo.ConvertTime(downloadedAt, TimeZoneInfo.FindSystemTimeZoneById(TimeZoneId))
+            .ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
 
     /// <summary>Gets the current limitations to display with this dataset's source attribution.</summary>
     /// <remarks>Applies to both historical and current observations, including releases created before this notice.</remarks>

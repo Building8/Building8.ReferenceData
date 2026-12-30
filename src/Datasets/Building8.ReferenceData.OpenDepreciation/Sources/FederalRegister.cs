@@ -35,14 +35,29 @@ public sealed record DiscoveryResult(SourceEdition[] Bootstrap, Candidate[] Cand
 /// <summary>Discovers Australian effective-life publications and downloads reviewed HTML sources.</summary>
 public static partial class FederalRegister
 {
-    const string Api = "https://api.prod.legislation.gov.au/v1/";
+    const string TitleFilter = "contains(name,'Effective Life of Depreciating Assets')";
     static readonly JsonElement Sources = JsonSerializer.Deserialize<JsonElement>(OpenDepreciationDataset.Resource("sources.json"));
+    static readonly JsonElement Discovery = Sources.GetProperty("discovery");
+    internal static readonly string Api = DiscoveryLink("root", RegisterHttp.ApiHost);
+    internal static readonly string ReuseLinks =
+        DiscoveryLink("licence", "creativecommons.org") + " • " + DiscoveryLink("terms", RegisterHttp.WebHost);
     static readonly Regex RegisterId = new(@"^F[0-9]{4}[A-Z][0-9]{5}$");
     internal sealed record Title(string Id, string Name, bool IsPrincipal, bool IsInForce);
     internal sealed record Version(string TitleId, DateTime Start, DateTime? End, string? RegisterId, DateTime? RegisteredAt,
         string? CompilationNumber, bool IsCurrent, bool IsLatest, string Status);
     sealed record Part(string RegisterId, string TitleId, DateTime Start, DateTime RetrospectiveStart,
         int RectificationVersionNumber, int VolumeNumber, int UniqueTypeNumber);
+
+    // A reviewed path may change in the manifest. A new origin still requires an adapter change.
+    static string DiscoveryLink(string name, string host)
+    {
+        var value = Discovery.GetProperty(name).GetString();
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var link) || link.Scheme != "https" ||
+            link.Host != host || !link.IsDefaultPort || link.UserInfo.Length != 0 ||
+            (name == "root" && (!link.AbsolutePath.EndsWith('/') || link.Query.Length != 0 || link.Fragment.Length != 0)))
+            throw new InvalidDataException($"Invalid discovery.{name} link in sources.json.");
+        return link.AbsoluteUri;
+    }
 
     static SourceEdition Descriptor(JsonElement entry)
     {
@@ -52,8 +67,8 @@ public static partial class FederalRegister
         return new(id, Date("from"), Get("html"), "html",
             Get("toExclusive") == null ? null : Date("toExclusive"), Date("registeredOn"), Get("edition"),
             Get("kind") == "asMade"
-                ? "Section 2, commencement table, item 1 (day after registration). " + Sources.GetProperty("discovery").GetProperty("dateGuidance").GetString() + " paragraph 5."
-                : "Compilation cover and version list at " + Sources.GetProperty("discovery").GetProperty("earlierSeries").GetString(),
+                ? "Section 2, commencement table, item 1 (day after registration). " + DiscoveryLink("dateGuidance", RegisterHttp.WebHost) + " paragraph 5."
+                : "Compilation cover and version list at " + DiscoveryLink("earlierSeries", RegisterHttp.WebHost),
             Get("column4"), Get("seriesId"));
     }
 
@@ -73,12 +88,11 @@ public static partial class FederalRegister
 
     internal static string RegisterNotice(SourceEdition edition, DateTimeOffset downloadedAt)
     {
-        var date = TimeZoneInfo.ConvertTime(downloadedAt, TimeZoneInfo.FindSystemTimeZoneById("Australia/Sydney"))
-            .ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
+        var date = OpenDepreciationDataset.DownloadDate(downloadedAt);
         return $"Based on content from the Federal Register of Legislation at {date}. " +
             "For the latest information on Australian Government legislation please go to https://www.legislation.gov.au.\n" +
             $"Australian Taxation Office • {edition.SourceId} • {edition.Url}\n" +
-            "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/ • https://www.legislation.gov.au/terms-of-use\n" +
+            $"CC BY 4.0 {ReuseLinks}\n" +
             "Extracted rows and normalised labels, dates, ranges, hierarchy and fractions. " +
             "Excluded arms, logos and separately owned material. Unofficial reference data. No endorsement or tax advice.";
     }
@@ -95,8 +109,7 @@ public static partial class FederalRegister
 
     static async Task<DiscoveryResult> DiscoverAsync(SourceEdition? verify, CancellationToken cancellationToken)
     {
-        const string contains = "contains(name,'Effective Life of Depreciating Assets')";
-        var titles = (await ReadPages<Title>("Titles", contains, "id,name,isInForce,status,isPrincipal", cancellationToken))
+        var titles = (await ReadPages<Title>("Titles", TitleFilter, "id,name,isInForce,status,isPrincipal", cancellationToken))
             .Where(t => t.IsPrincipal && !t.Name.Contains("Amendment", StringComparison.OrdinalIgnoreCase)
                 && RegisterId.IsMatch(t.Id) && (t.IsInForce || Editions.Any(e => e.SeriesId == t.Id)))
             .ToDictionary(t => t.Id);

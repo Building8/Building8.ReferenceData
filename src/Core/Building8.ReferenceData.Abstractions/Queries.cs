@@ -54,7 +54,7 @@ public interface IReferenceQueries
     /// <param name="cancellationToken">Signals that comparison should stop.</param>
     /// <returns>Counts, a page of changes, the disclaimer, source attributions and an optional next cursor.</returns>
     object CompareReleases(string dataset, string from, string to, bool full = false,
-        int limit = 50, string? cursor = null, CancellationToken cancellationToken = default);
+        int limit = PageSize.Default, string? cursor = null, CancellationToken cancellationToken = default);
 
     /// <summary>Resolves and verifies an approved file for download.</summary>
     /// <param name="dataset">Registered dataset ID.</param>
@@ -67,6 +67,16 @@ public interface IReferenceQueries
     bool Ready { get; }
 }
 
+/// <summary>Defines the shared v1 paging contract for searches and comparisons.</summary>
+public static class PageSize
+{
+    /// <summary>Number of records returned when the caller omits the limit.</summary>
+    public const int Default = 50;
+
+    /// <summary>Largest page a client may request, including an export reader.</summary>
+    public const int Maximum = 100;
+}
+
 /// <summary>Selects one snapshot and one page of its records.</summary>
 /// <param name="Q">Literal search text of up to 300 characters.</param>
 /// <param name="Type">Optional record type declared by the adapter.</param>
@@ -76,7 +86,7 @@ public interface IReferenceQueries
 /// <param name="Limit">Maximum page size from 1 through 100.</param>
 /// <param name="Cursor">Opaque continuation from the previous page. Repeat the same selectors, text and filters.</param>
 public sealed record SearchQuery(string? Q = null, string? Type = null, string? Release = null,
-    string? AsOf = null, IReadOnlyDictionary<string,string>? Filters = null, int Limit = 50, string? Cursor = null);
+    string? AsOf = null, IReadOnlyDictionary<string,string>? Filters = null, int Limit = PageSize.Default, string? Cursor = null);
 
 /// <summary>Provides trusted server-side metadata for streaming a release file.</summary>
 /// <param name="Path">Local absolute path. Do not expose the path to remote clients.</param>

@@ -1,3 +1,5 @@
+using Building8.ReferenceData.Host;
+
 namespace Building8.ReferenceData;
 
 /// <summary>Tracks whether the replica was able to refresh its local catalogue on the last attempt.</summary>
@@ -17,24 +19,27 @@ internal static class RefreshRegistration
     internal static void AddCatalogueRefresh(this IServiceCollection services, IConfiguration config, string root)
     {
         services.AddSingleton<RefreshState>();
-        if (config["BlobContainer"] is { Length: > 0 } uri)
+        if (config["BlobContainer"] is { } uri)
         {
             if (!config.GetValue<bool>("Hosted")) throw new InvalidOperationException("Configure hosted access first.");
-            var blob = new BlobCatalogue(uri);
-            services.AddHostedService(sp => new CatalogueRefresh(blob, root, sp.GetRequiredService<RefreshState>(),
+            var interval = TimeSpan.FromSeconds(config.Integer("RefreshIntervalSeconds", 300, 30, 86400));
+            var blob = new BlobCatalogue(uri, config["BlobIdentityClientId"]);
+            services.AddHostedService(sp => new CatalogueRefresh(blob, root, interval, sp.GetRequiredService<RefreshState>(),
                 sp.GetRequiredService<ILogger<CatalogueRefresh>>()));
         }
+        else if (config["BlobIdentityClientId"] is not null || config["RefreshIntervalSeconds"] is not null)
+            throw new InvalidOperationException("BlobIdentityClientId and RefreshIntervalSeconds require BlobContainer.");
     }
 }
 
-internal sealed class CatalogueRefresh(BlobCatalogue blob, string root, RefreshState state,
+internal sealed class CatalogueRefresh(BlobCatalogue blob, string root, TimeSpan interval, RefreshState state,
     ILogger<CatalogueRefresh> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         string? current = null;
         var local = Composition.Open(root, false);
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(5));
+        using var timer = new PeriodicTimer(interval);
         do
         {
             try

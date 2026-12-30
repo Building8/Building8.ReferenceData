@@ -2,21 +2,34 @@
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot/..").Path
 $packages = (Resolve-Path "$root/artifacts/packages").Path
+[xml]$props = Get-Content -LiteralPath "$root/Directory.Build.props" -Raw
+$frameworks = $props.SelectNodes('/Project/PropertyGroup/TargetFramework')
+if ($frameworks.Count -ne 1 -or $frameworks[0].InnerText -cnotmatch '^net[0-9]+\.[0-9]+$') {
+    throw 'Expected one .NET target framework in Directory.Build.props.'
+}
+$targetFramework = $frameworks[0].InnerText
 $work = [System.IO.Directory]::CreateTempSubdirectory('b8-packages-')
 Copy-Item "$root/global.json", "$root/NuGet.config" -Destination $work.FullName
 Push-Location $work.FullName
 try {
     $items = Get-ChildItem -LiteralPath $packages -Filter '*.nupkg'
     if ($items.Count -ne 6) { throw "Expected six reusable library packages. Found $($items.Count)." }
+    $packageHashes = @{}
+    $expectedVersion = $null
     $references = foreach ($item in $items) {
         if ($item.BaseName -notmatch '^(Building8\.ReferenceData\.[A-Za-z.]+)\.(\d+\.\d+\.\d+(?:-nightly\.\d{8}\.\d+\.\d+)?)$') {
             throw $item.Name
         }
         $assembly, $version = $Matches[1], $Matches[2]
+        $id = $assembly.ToLowerInvariant()
+        if ($packageHashes.ContainsKey($id)) { throw "Duplicate package ID $assembly." }
+        $expectedVersion ??= $version
+        if ($version -cne $expectedVersion) { throw "Expected version $expectedVersion for $assembly. Found $version." }
+        $packageHashes[$id] = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
         $archive = [System.IO.Compression.ZipFile]::OpenRead($item.FullName)
         try {
             if (!$archive.GetEntry('DISCLAIMER.md')) { throw "Missing data disclaimer in $($item.Name)" }
-            $entry = $archive.GetEntry("lib/net10.0/$assembly.xml")
+            $entry = $archive.GetEntry("lib/$targetFramework/$assembly.xml")
             if (!$entry) { throw "Missing XML documentation in $($item.Name)" }
             $stream = $entry.Open()
             try { $doc = [System.Xml.Linq.XDocument]::Load($stream) } finally { $stream.Dispose() }
@@ -29,7 +42,7 @@ try {
     @"
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>$targetFramework</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <DefaultItemExcludes>packages/**</DefaultItemExcludes>
   </PropertyGroup>
@@ -61,6 +74,13 @@ return 0;
     if ($LASTEXITCODE) { throw 'Failed to register local packages.' }
     dotnet restore Consumer.csproj --configfile NuGet.config --packages "$($work.FullName)/packages"
     if ($LASTEXITCODE) { throw 'Package restore failed.' }
+    # NuGet can find the same version on multiple feeds. Check the actual restored bytes before building.
+    foreach ($id in $packageHashes.Keys) {
+        $restored = "$($work.FullName)/packages/$id/$expectedVersion/$id.$expectedVersion.nupkg"
+        if ((Get-FileHash -LiteralPath $restored -Algorithm SHA256).Hash -ne $packageHashes[$id]) {
+            throw "Restored $id $expectedVersion differs from the local package."
+        }
+    }
     dotnet run -c Release --no-restore --project Consumer.csproj
     if ($LASTEXITCODE) { throw 'Package smoke test failed.' }
 } finally {

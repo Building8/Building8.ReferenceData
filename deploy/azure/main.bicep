@@ -28,11 +28,61 @@ param readScope string = 'reference.read'
 @minLength(1)
 param sourceId string
 
+@description('Maximum runtime for a single manual operator execution, in seconds.')
 @minValue(1)
+param operatorTimeoutSeconds int = 3600
+
+@description('Retention for the diagnostic workspace, in days.')
+@minValue(30)
+@maxValue(730)
+param logRetentionDays int = 30
+
+@description('Recovery period for deleted blobs and containers, in days.')
+@minValue(1)
+@maxValue(365)
+param softDeleteDays int = 30
+
+@description('Maximum HTTP requests per minute shared by clients of one replica.')
+@minValue(1)
+@maxValue(2147483647)
 param requestsPerMinute int = 600
+
+@description('Polling interval for the approved Blob catalogue pointer, in seconds.')
+@minValue(30)
+@maxValue(86400)
+param refreshIntervalSeconds int = 300
+
+@minValue(1)
+@maxValue(16777216)
+param maxRequestBodyBytes int = 1048576
+
+@minValue(1)
+@maxValue(65535)
+param maxConcurrentConnections int = 256
+
+@minValue(1)
+@maxValue(120)
+param requestHeadersTimeoutSeconds int = 15
+
+@description('Allowed clock skew for validating hosted token lifetimes, in seconds.')
+@minValue(0)
+@maxValue(30)
+param tokenClockSkewSeconds int = 30
+
+@description('Maximum age in dataset-local calendar days for queries with no release or date.')
+@minValue(0)
+@maxValue(30)
+param maxVerificationAgeDays int = 30
+
+@description('Maximum time in seconds to wait for another comparison to finish.')
+@minValue(1)
+@maxValue(120)
+param comparisonWaitSeconds int = 10
 
 var suffix = uniqueString(resourceGroup().id)
 var appName = 'reference-${suffix}'
+// Keep the listener, ingress and probes on the same internal container port.
+var hostPort = 8080
 var origin = 'https://${appName}.${environment.properties.defaultDomain}'
 var containerUrl = '${storage.properties.primaryEndpoints.blob}${container.name}'
 
@@ -51,7 +101,7 @@ resource workspace 'Microsoft.OperationalInsights/workspaces@2023-09-01' = {
   location: location
   properties: {
     sku: { name: 'PerGB2018' }
-    retentionInDays: 30
+    retentionInDays: logRetentionDays
   }
 }
 
@@ -87,8 +137,8 @@ resource blobs 'Microsoft.Storage/storageAccounts/blobServices@2025-01-01' = {
   parent: storage
   properties: {
     isVersioningEnabled: true
-    deleteRetentionPolicy: { enabled: true, days: 30 }
-    containerDeleteRetentionPolicy: { enabled: true, days: 30 }
+    deleteRetentionPolicy: { enabled: true, days: softDeleteDays }
+    containerDeleteRetentionPolicy: { enabled: true, days: softDeleteDays }
   }
 }
 
@@ -151,7 +201,7 @@ resource job 'Microsoft.App/jobs@2025-07-01' = {
     environmentId: environment.id
     configuration: {
       triggerType: 'Manual'
-      replicaTimeout: 3600
+      replicaTimeout: operatorTimeoutSeconds
       replicaRetryLimit: 0
       manualTriggerConfig: {
         parallelism: 1
@@ -202,7 +252,7 @@ resource app 'Microsoft.App/containerApps@2025-07-01' = if (serve) {
       ingress: {
         external: true
         allowInsecure: false
-        targetPort: 8080
+        targetPort: hostPort
         transport: 'auto'
       }
     }
@@ -219,7 +269,7 @@ resource app 'Microsoft.App/containerApps@2025-07-01' = if (serve) {
             '--root'
             '/tmp/catalogue'
             '--urls'
-            'http://0.0.0.0:8080'
+            'http://0.0.0.0:${hostPort}'
           ]
           env: [
             { name: 'Hosted', value: 'true' }
@@ -229,19 +279,26 @@ resource app 'Microsoft.App/containerApps@2025-07-01' = if (serve) {
             { name: 'Audience', value: audience }
             { name: 'ReadScope', value: readScope }
             { name: 'RequestsPerMinute', value: string(requestsPerMinute) }
+            { name: 'MaxRequestBodyBytes', value: string(maxRequestBodyBytes) }
+            { name: 'MaxConcurrentConnections', value: string(maxConcurrentConnections) }
+            { name: 'RequestHeadersTimeoutSeconds', value: string(requestHeadersTimeoutSeconds) }
+            { name: 'RefreshIntervalSeconds', value: string(refreshIntervalSeconds) }
+            { name: 'TokenClockSkewSeconds', value: string(tokenClockSkewSeconds) }
+            { name: 'REFERENCE_MAX_AGE_DAYS', value: string(maxVerificationAgeDays) }
+            { name: 'REFERENCE_COMPARISON_WAIT_SECONDS', value: string(comparisonWaitSeconds) }
             { name: 'BlobIdentityClientId', value: reader.properties.clientId }
             { name: 'BlobContainer', value: containerUrl }
           ]
           probes: [
             {
               type: 'Liveness'
-              httpGet: { path: '/health', port: 8080 }
+              httpGet: { path: '/health', port: hostPort }
               initialDelaySeconds: 10
               periodSeconds: 30
             }
             {
               type: 'Readiness'
-              httpGet: { path: '/ready', port: 8080 }
+              httpGet: { path: '/ready', port: hostPort }
               periodSeconds: 10
               failureThreshold: 20
             }

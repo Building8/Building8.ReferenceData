@@ -56,7 +56,11 @@ public sealed class Demo : IAsyncLifetime
     public static Task<string> Run(string project, string? input, params string[] arguments) =>
         RunForExit(project, input, 0, arguments);
 
-    public static async Task<string> RunForExit(string project, string? input, int expectedExit, params string[] arguments)
+    public static Task<string> RunForExit(string project, string? input, int expectedExit, params string[] arguments) =>
+        RunConfigured(project, input, expectedExit, [], arguments);
+
+    public static async Task<string> RunConfigured(string project, string? input, int expectedExit,
+        Dictionary<string, string> environment, params string[] arguments)
     {
         var start = new ProcessStartInfo("dotnet")
         {
@@ -67,6 +71,7 @@ public sealed class Demo : IAsyncLifetime
             UseShellExecute = false,
             CreateNoWindow = true
         };
+        foreach (var (key, value) in environment) start.Environment[key] = value;
         start.ArgumentList.Add(Dll(project));
         foreach (var argument in arguments) start.ArgumentList.Add(argument);
 

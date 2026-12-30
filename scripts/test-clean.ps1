@@ -24,6 +24,9 @@ try {
     $port = $listener.LocalEndpoint.Port
     $listener.Stop()
     $start = [Diagnostics.ProcessStartInfo]::new()
+    # Exercise paths with spaces, keeping this run independent of the caller's demo settings.
+    $demoRoot = 'artifacts/clean demo'
+    $start.Environment['REFERENCE_DEMO_ROOT'] = $demoRoot
     if ($UseSh) {
         $start.FileName = 'sh'
         $start.Environment['REFERENCE_PORT'] = "$port"
@@ -60,7 +63,7 @@ try {
             $periods[0].observedToExclusive -ne '2022-07-01' -or $periods[1].observedFrom -ne '2022-07-01') {
             throw 'Portable bench history mismatch.'
         }
-        $csv = "artifacts/demo/releases/$($fixed.releaseId)/effective-life.excel.csv"
+        $csv = "$demoRoot/releases/$($fixed.releaseId)/effective-life.excel.csv"
         Invoke-WebRequest "$dataset/releases/$($fixed.releaseId)/files/effective-life.excel.csv" -OutFile artifacts/SIM-2.csv
         if ((Get-FileHash $csv).Hash -ne (Get-FileHash artifacts/SIM-2.csv).Hash) { throw 'Spreadsheet mismatch.' }
         Write-Output "Quickstart verified with $($start.FileName). $($fixed.source.sourceId), $($fixed.releaseId), 40/3, history and CSV."

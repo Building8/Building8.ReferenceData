@@ -139,7 +139,7 @@ Start the local server with `dotnet $hostDll --root $store`. Open [health](http:
 | Wrong selection activated | Save the current revision ID for a forward switch. If you recorded an earlier revision, `dotnet $cli rollback --root $store --revision $previous` verifies that revision and restores its selection. |
 | SQLite database missing or damaged | Run `dotnet $cli reindex --root $store`. This rebuilds from the current pointer, catalogue descriptor and matching release directories. It needs no original source download. |
 | Immutable export corrupted | Restore the exact verified bytes from a trusted backup or roll back to a healthy revision. Never edit the manifest to match damaged bytes. |
-| Selection more than 30 local calendar days past verification | Production lookups require an explicit date or release. Run `dotnet $cli reverify --root $store --release $id` for the affected selected release. Matching metadata and bytes allow a fresh approval revision. Changed sources need a new import and review. |
+| Selection past the [configured verification window](../hosting/host.md#shared-catalogue-settings) of up to 30 local calendar days | Production lookups require an explicit date or release. Run `dotnet $cli reverify --root $store --release $id` for the affected selected release. Matching metadata and bytes allow a fresh approval revision. Changed sources need a new import and review. |
 
 ### Correct an extraction
 

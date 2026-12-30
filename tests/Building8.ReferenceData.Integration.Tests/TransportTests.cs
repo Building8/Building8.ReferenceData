@@ -1,4 +1,5 @@
 using System.Net;
+using System.Reflection;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
 using Microsoft.VisualBasic.FileIO;
@@ -37,6 +38,8 @@ public sealed class TransportTests(Demo demo) : IClassFixture<Demo>
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(60));
         await using var client = await McpClient.CreateAsync(transport,
             new McpClientOptions { ProtocolVersion = "2025-11-25" }, cancellationToken: timeout.Token);
+        var version = typeof(Mcp.ReferenceDataMcp).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!;
+        Assert.Equal(version.InformationalVersion.Split('+')[0], client.ServerInfo?.Version);
         var tools = await client.ListToolsAsync(cancellationToken: timeout.Token);
         Assert.Equal(new[] { "compare_releases", "describe_dataset", "get_record", "get_record_history",
             "list_datasets", "list_releases", "search_records" }, tools.Select(t => t.Name).Order(StringComparer.Ordinal));

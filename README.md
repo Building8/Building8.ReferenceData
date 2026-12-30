@@ -129,6 +129,7 @@ The [Apache-2.0 licence](LICENSE) covers original code and original synthetic ex
 ## Development
 
 - [Five-minute review](docs/development/review.md) with expected results and failure cases
+- [Configuration reference](docs/hosting/host.md#configuration) with catalogue paths, environment variables, HTTP limits and safe defaults
 - [Nightly builds](docs/development/nightly.md) with dated prerelease versions, package checks and SHA-256 verification
 - [Architecture and versioning](docs/architecture/design.md) and [design decisions](docs/decisions/)
 - [OpenDepreciation data dictionary and live audit](docs/datasets/open-depreciation.md)

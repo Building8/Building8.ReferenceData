@@ -4,11 +4,49 @@ using Building8.ReferenceData.Abstractions;
 
 namespace Building8.ReferenceData.Engine;
 
+/// <summary>Controls read-time freshness and contention without changing approved release files.</summary>
+public sealed class QueryPolicy
+{
+    /// <summary>Gets the maximum verification age in dataset-local calendar days for unpinned production reads.</summary>
+    public int MaximumVerificationAgeDays { get; }
+
+    /// <summary>Gets the maximum wait to enter a busy comparison, excluding the comparison itself.</summary>
+    public TimeSpan ComparisonWait { get; }
+
+    /// <summary>Creates an immutable policy shared by all requests to one reader.</summary>
+    /// <param name="maximumVerificationAgeDays">Zero requires same-day verification. The safety ceiling is 30 days.</param>
+    /// <param name="comparisonWaitSeconds">Seconds to wait for another comparison to finish, from 1 through 120.</param>
+    /// <exception cref="ArgumentOutOfRangeException">A value is outside its supported range.</exception>
+    public QueryPolicy(int maximumVerificationAgeDays = 30, int comparisonWaitSeconds = 10)
+    {
+        if (maximumVerificationAgeDays is < 0 or > 30)
+            throw new ArgumentOutOfRangeException(nameof(maximumVerificationAgeDays), "Expected 0 to 30 days.");
+        if (comparisonWaitSeconds is < 1 or > 120)
+            throw new ArgumentOutOfRangeException(nameof(comparisonWaitSeconds), "Expected 1 to 120 seconds.");
+        MaximumVerificationAgeDays = maximumVerificationAgeDays;
+        ComparisonWait = TimeSpan.FromSeconds(comparisonWaitSeconds);
+    }
+}
+
 /// <summary>Resolves read requests against one verified catalogue revision per call.</summary>
-/// <param name="store">Local catalogue configured with the dataset adapters and index provider.</param>
-public sealed class Queries(Catalogue store) : IReferenceQueries
+public sealed class Queries : IReferenceQueries
 {
     private const string Api = "v1";
+    private readonly Catalogue store;
+    private readonly QueryPolicy policy;
+
+    /// <summary>Creates a reader with the default freshness and comparison limits.</summary>
+    /// <param name="store">Local catalogue with registered adapters and an index provider.</param>
+    public Queries(Catalogue store) : this(store, new QueryPolicy()) { }
+
+    /// <summary>Creates a reader with explicit operational limits.</summary>
+    /// <param name="store">Local catalogue with registered adapters and an index provider.</param>
+    /// <param name="policy">Read limits to apply for the lifetime of this reader.</param>
+    public Queries(Catalogue store, QueryPolicy policy)
+    {
+        this.store = store ?? throw new ArgumentNullException(nameof(store));
+        this.policy = policy ?? throw new ArgumentNullException(nameof(policy));
+    }
 
     /// <inheritdoc/>
     public bool Ready
@@ -33,7 +71,7 @@ public sealed class Queries(Catalogue store) : IReferenceQueries
         return list.Select((x,i) => new Coverage(x.Descriptor.Source.From,
             History.End(x.Descriptor.Source, list.ElementAtOrDefault(i+1)?.Descriptor.Source),
             x.VerifiedAt, x.ReleaseId, x.Descriptor.Source.SourceId, !adapter.Definition.Synthetic &&
-            today.DayNumber - History.LocalDate(adapter, x.VerifiedAt).DayNumber > 30)).ToArray();
+            today.DayNumber - History.LocalDate(adapter, x.VerifiedAt).DayNumber > policy.MaximumVerificationAgeDays)).ToArray();
     }
 
     private Approval Resolve(Revision rev, string dataset, string? release, string? asOf)
@@ -124,7 +162,7 @@ public sealed class Queries(Catalogue store) : IReferenceQueries
 
     private (Revision Revision, Page? Page) Begin(string? cursor, string key, int limit)
     {
-        if (limit is < 1 or > 100) throw new QueryException("Limit must be 1–100.");
+        if (limit is < 1 or > PageSize.Maximum) throw new QueryException($"Limit must be 1–{PageSize.Maximum}.");
         if (cursor == null) return (store.Read(), null);
         try
         {
@@ -210,7 +248,7 @@ public sealed class Queries(Catalogue store) : IReferenceQueries
         var a = Resolve(rev, dataset, from, null);
         var b = Resolve(rev, dataset, to, null);
         var key = $"{a.ReleaseId}/{b.ReleaseId}/{full}";
-        if (!comparisonLock.Wait(TimeSpan.FromSeconds(10), token)) throw new QueryException("Comparison busy.", 503);
+        if (!comparisonLock.Wait(policy.ComparisonWait, token)) throw new QueryException("Comparison busy.", 503);
         try
         {
             if (previous is { } entry && entry.Key == key) return entry.Value;
@@ -223,7 +261,7 @@ public sealed class Queries(Catalogue store) : IReferenceQueries
 
     /// <inheritdoc/>
     public object CompareReleases(string dataset, string from, string to, bool full = false,
-        int limit = 50, string? cursor = null, CancellationToken cancellationToken = default)
+        int limit = PageSize.Default, string? cursor = null, CancellationToken cancellationToken = default)
     {
         var key = Files.HashJson(new { dataset, from, to, full });
         var (rev, page) = Begin(cursor, key, limit);
