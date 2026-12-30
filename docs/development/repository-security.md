@@ -17,7 +17,26 @@ pwsh -File ./scripts/test-repository-security.ps1 -MainOnly
 pwsh -File ./scripts/test-repository-security.ps1
 ```
 
-The [live audit](../../scripts/test-repository-security.ps1) uses REST GET requests and read-only GraphQL queries. Its [policy checks](../../scripts/main-policy.ps1) fail on missing controls and unavailable settings. The audit makes no changes. A pass in private mode covers the private baseline only. If the organisation security configuration failed to attach, check the [effective security settings](https://github.com/Building8/Building8.ReferenceData/settings/security_analysis) with an organisation owner. Confirm licence coverage before enabling private scanning products. Keep the configuration failure visible until resolved.
+The [live audit](../../scripts/test-repository-security.ps1) uses REST GET requests and read-only GraphQL queries. Its [policy checks](../../scripts/main-policy.ps1) fail on missing controls and unavailable settings. The audit makes no changes. A pass in private mode covers the private baseline only.
+
+### Enforce dependency protection
+
+1. Open the repository's [Settings → Advanced Security](https://github.com/Building8/Building8.ReferenceData/settings/security_analysis). Confirm that the configuration manages the dependency graph, Dependabot alerts, security updates and malware alerts. The full audit requires enforcement of the first three. Check **Dependabot malware alerts** manually because the REST response omits that setting.
+2. To recreate the [custom configuration](https://docs.github.com/en/code-security/how-tos/secure-at-scale/configure-organization-security/establish-complete-coverage/create-custom-configuration), open organisation **Settings → Advanced Security → Configurations → New configuration**. Give it a name and description. Enable those four controls and private vulnerability reporting for public repositories. Leave paid features unchanged. Select **Enforce** and **Save configuration** without setting an organisation default.
+3. Under **Apply configurations**, select only `Building8.ReferenceData`. Choose the saved configuration from **Apply configuration**, confirm no additional licences are required and apply it. Recheck the repository settings.
+
+### Restrict file paths during private review
+
+From the repository root in PowerShell, print the required patterns for files at the root and in subdirectories.
+
+```powershell
+. ./scripts/main-policy.ps1
+Get-PrivateFilePatterns
+```
+
+Open **Settings → Rules → Rulesets**. Review the [push ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository#creating-a-push-ruleset) or select **New ruleset → New push ruleset** and give it a name. Set enforcement to **Active**, select **Restrict file paths** and enter each pattern separately. Leave the bypass list and allowed exceptions empty. Save or create the rule and rerun the full audit.
+
+The rule rejects matching paths on all refs, including pushes outside `main`. It cannot detect credentials embedded in other files. The CI scan runs after GitHub accepts the push. Revoke exposed credentials immediately.
 
 ## Protect main
 
@@ -66,7 +85,7 @@ zizmor --offline --no-config --no-ignores --strict-collection --collect=all --pe
 ## Before changing visibility
 
 1. Review the full Git history, author and committer addresses, tags, branches, discussions, review comments, issues, attachments, build logs and artifacts. Public visibility can expose earlier activity. A no-reply address protects future email metadata only. Use an approved private channel for confidential feedback.
-2. Verify that the pinned workflows are on `main`, all five checks passed on the expected commit and the read-only settings check passes. Inspect the [security settings](https://github.com/Building8/Building8.ReferenceData/settings/security_analysis) for unavailable or failed organisation features. A local scanner cannot prevent the first push of a secret. Revoke exposed credentials immediately.
+2. Verify that the pinned workflows are on `main`, all five checks passed on the expected commit and the read-only settings check passes. Repeat the [manual malware alert check](#enforce-dependency-protection).
 3. Check the [disclaimer](../../DISCLAIMER.md), [source rights](../datasets/redistribution.md), third-party notices and approval to release the exact contents. Keep downloaded originals and official data exports out of Git.
 4. Obtain explicit approval for the visibility change. Until then, leave the repository private.
 
@@ -74,7 +93,7 @@ zizmor --offline --no-config --no-ignores --strict-collection --collect=all --pe
 
 Keep merges paused while confirming these public-only controls. Run the audit again after [changing visibility](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/managing-repository-settings/setting-repository-visibility). The main protections must be branch rulesets. GitHub disables push rulesets on this transition. The [security workflow](../../.github/workflows/security.yml) checks visibility. Its CodeQL and dependency review jobs intentionally skip private runs without requiring paid features.
 
-1. In GitHub enable the dependency graph, [secret scanning and push protection](https://docs.github.com/en/code-security/concepts/secret-security/push-protection) and [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/privately-reporting-a-security-vulnerability). Confirm that the report link in SECURITY.md works for an outside user. Set fork workflow approval to **all external contributors**.
+1. Enable [secret scanning and push protection](https://docs.github.com/en/code-security/concepts/secret-security/push-protection). Recheck the enforced dependency settings and verify [private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/privately-reporting-a-security-vulnerability) is active. Confirm that the report link in SECURITY.md works for an outside user. Set fork workflow approval to **all external contributors**.
 2. Use advanced CodeQL setup from the workflow. Keep conflicting default setup off. Run Security manually on `main` to establish the baseline. Verify both C# and GitHub Actions analyses upload results. Resolve or document findings. Inspect the first real public pull request to confirm `Dependency review` runs and checks the dependency graph.
 3. Require `Dependency review` from GitHub Actions on `main` and enable [code scanning merge protection](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/manage-your-configuration/set-merge-protection) for CodeQL to block errors and security alerts of medium severity or higher. A successful analysis alone does not mean there are no findings.
 4. Repeat the read-only settings check. Confirm all required contexts run for a normal contributor pull request. Resolve unexpected skips or missing capabilities before allowing merges.

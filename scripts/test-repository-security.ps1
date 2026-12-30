@@ -67,7 +67,7 @@ Assert-RepositorySetting ($workflow.default_workflow_permissions -eq 'read' -and
     $workflow.can_approve_pull_request_reviews -eq $false) 'Read-only default token and no workflow approvals'
 gh api --method GET "repos/$repository/vulnerability-alerts" --silent
 $updates = Read-RepositorySetting '/automated-security-fixes'
-Assert-RepositorySetting ($updates.enabled -and !$updates.paused) 'Dependabot alerts and automatic security PRs'
+Assert-RepositorySetting ($updates.enabled -eq $true -and $updates.paused -eq $false) 'Dependabot alerts and automatic security PRs'
 if ($repo.visibility -eq 'private') {
     Assert-RepositorySetting ($repo.allow_forking -eq $false) 'Private repository forking disabled'
     $access = Read-RepositorySetting '/actions/permissions/access'
@@ -75,6 +75,12 @@ if ($repo.visibility -eq 'private') {
     $forks = Read-RepositorySetting '/actions/permissions/fork-pr-workflows-private-repos'
     Assert-RepositorySetting ($forks.run_workflows_from_fork_pull_requests -eq $false -and
         $forks.send_write_tokens_to_workflows -eq $false -and $forks.send_secrets_and_variables -eq $false) 'Private fork workflows and credential sharing disabled'
+    # The branch rules endpoint omits push rules. Fetch each push policy to inspect its bypass list.
+    $pushPolicies = foreach ($summary in Read-RepositorySetting '/rulesets?includes_parents=false&per_page=100') {
+        if ($summary.target -ceq 'push') { Read-RepositorySetting "/rulesets/$($summary.id)" }
+    }
+    Assert-PrivatePushProtection -Repository $repository -Policies @($pushPolicies)
+    Write-Host 'Passed - private file restrictions apply to pushes with no bypass.'
     Write-Host 'Private review only. Check the public launch checklist separately.'
 } elseif ($repo.visibility -eq 'public') {
     foreach ($field in 'secret_scanning', 'secret_scanning_push_protection') {
@@ -88,14 +94,11 @@ if ($repo.visibility -eq 'private') {
     throw 'Unexpected repository visibility.'
 }
 
-# Report both migration issues together. A requested organisation configuration may have failed to apply.
+# An organisation profile can fail to apply even when individual settings are enabled.
 $configuration = Read-RepositorySetting '/code-security-configuration'
-$pending = @()
-if ($configuration.status -ne 'attached') {
-    $pending += "Check the organisation security configuration (status '$($configuration.status)')."
-}
+Assert-DependencyProtection $configuration
+Write-Host 'Passed - dependency graph, alerts and security updates enforced. Check malware alerts in the GitHub UI.'
 if ($permissions.sha_pinning_required -ne $true) {
-    $pending += 'Full commit SHA enforcement in Actions settings is pending. Check the workflows on main first.'
+    throw 'Full commit SHA enforcement in Actions settings is pending. Check the workflows on main first.'
 }
-if ($pending.Count) { throw ($pending -join ' ') }
-Write-Host 'Passed - security configuration attached and full commit SHA pins enforced.'
+Write-Host 'Passed - full commit SHA pins enforced in Actions settings.'

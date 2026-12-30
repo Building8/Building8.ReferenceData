@@ -1,4 +1,49 @@
 # Evaluate the effective rules with no credentials or network access. The caller supplies the GitHub snapshots.
+function Assert-DependencyProtection($Attachment) {
+    # "Attached" permits repository overrides. Check the settings inside the enforced profile too.
+    $configuration = $Attachment.configuration
+    if ($Attachment.status -cne 'enforced' -or $configuration.enforcement -cne 'enforced') {
+        throw "Expected an enforced dependency configuration (status '$($Attachment.status)')."
+    }
+    foreach ($setting in 'dependency_graph', 'dependabot_alerts', 'dependabot_security_updates') {
+        if ($configuration.$setting -cne 'enabled') { throw "The configuration must enforce $setting." }
+    }
+}
+
+function Get-PrivateFilePatterns {
+    # GitHub uses path globs. Keep the tracked .env.example and nested examples available.
+    $files = '.env', '.env.local', '.env.*.local', '.env.prod', '.env.production', '.env.staging',
+        '.env.development', '.env.test', '*.local.json', 'secrets.json', 'appsettings.Development.json',
+        '*.pfx', '*.p12', '*.key', '*.pem', '*.snk', 'id_rsa', 'id_ed25519', '*.bak', '*.mdf', '*.ldf',
+        '*.db', '*.db-wal', '*.db-shm', '*.sqlite', '*.sqlite-journal', '*.sqlite-wal', '*.sqlite-shm',
+        'Building8.ReferenceData-Codex.zip'
+    foreach ($file in $files) {
+        $file
+        "**/$file"
+    }
+    foreach ($folder in 'build-brief', 'private', '.local') {
+        "$folder/**/*"
+        "**/$folder/**/*"
+    }
+}
+
+function Assert-PrivatePushProtection([string] $Repository, [array] $Policies) {
+    $blocked = foreach ($policy in $Policies) {
+        if ($policy.source -cne $Repository -or $policy.target -cne 'push' -or
+            $policy.enforcement -cne 'active' -or $null -eq $policy.bypass_actors -or
+            $policy.bypass_actors.Count -ne 0) { continue }
+        foreach ($rule in $policy.rules) {
+            if ($rule.type -ceq 'file_path_restriction' -and
+                $null -ne $rule.parameters.ignored_file_paths -and $rule.parameters.ignored_file_paths.Count -eq 0) {
+                $rule.parameters.restricted_file_paths
+            }
+        }
+    }
+    foreach ($pattern in Get-PrivateFilePatterns) {
+        if ($pattern -cnotin $blocked) { throw "Missing non-bypassable push restriction for $pattern." }
+    }
+}
+
 function Assert-MainProtection {
     param($Repository, [array]$Rules, [array]$Policies, [array]$MergePages)
 

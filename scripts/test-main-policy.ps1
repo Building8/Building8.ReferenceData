@@ -1,5 +1,5 @@
 #requires -Version 7.3
-# Exercise the merge audit with invented GitHub responses. No token, network access or live PR is needed.
+# Exercise the repository audit with invented GitHub responses. No token, network access or live PR is needed.
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot/main-policy.ps1"
 
@@ -34,14 +34,35 @@ function New-PolicyFixture {
         @{ source = $source; target = 'branch'; enforcement = 'active'; id = 1; bypass_actors = @() }
         @{ source = $source; target = 'branch'; enforcement = 'active'; id = 2; bypass_actors = @($actor) }
     )
-    @{ Repository = $repo; Rules = $rules; Policies = $policies; MergePages = @($page) } |
+    $attachment = @{ status = 'enforced'; configuration = @{
+        enforcement = 'enforced'; dependency_graph = 'enabled'
+        dependabot_alerts = 'enabled'; dependabot_security_updates = 'enabled'
+    } }
+    $push = @{ source = $source; target = 'push'; enforcement = 'active'; bypass_actors = @()
+        rules = @(@{ type = 'file_path_restriction'; parameters = @{
+            restricted_file_paths = @(Get-PrivateFilePatterns); ignored_file_paths = @()
+        } })
+    }
+    @{ Repository = $repo; Rules = $rules; Policies = $policies; MergePages = @($page)
+        Attachment = $attachment; Push = $push } |
         ConvertTo-Json -Depth 12 | ConvertFrom-Json
 }
 
 function Test-PolicySnapshot($Snapshot) {
     Assert-MainProtection $Snapshot.Repository $Snapshot.Rules $Snapshot.Policies $Snapshot.MergePages
+    Assert-DependencyProtection $Snapshot.Attachment
+    if ($Snapshot.Repository.visibility -eq 'private') {
+        Assert-PrivatePushProtection $Snapshot.Repository.full_name @($Snapshot.Push)
+    }
 }
 
+$patterns = @(Get-PrivateFilePatterns)
+foreach ($path in '.env', '**/.env', '**/private/**/*', '*.pfx', '**/secrets.json', 'build-brief/**/*') {
+    if ($path -cnotin $patterns) { throw "Missing sensitive path $path." }
+}
+foreach ($example in '.env.example', 'docs/.env.example') {
+    if ($patterns.Where({ $example -clike $_ }).Count) { throw "Example file blocked by policy: $example." }
+}
 Test-PolicySnapshot (New-PolicyFixture)
 $unsafe = [ordered]@{
     'auto-merge' = { $s.Repository.allow_auto_merge = $true }
@@ -65,6 +86,23 @@ $unsafe = [ordered]@{
     'missing workflow check' = { $s.Rules[4].parameters.required_status_checks = $s.Rules[4].parameters.required_status_checks[0..3] }
     'outdated base branch' = { $s.Rules[4].parameters.strict_required_status_checks_policy = $false }
     'public without scans' = { $s.Repository.visibility = 'public' }
+    'failed configuration' = { $s.Attachment.status = 'failed' }
+    'overridable configuration' = { $s.Attachment.status = 'attached' }
+    'inconsistent enforcement' = { $s.Attachment.configuration.enforcement = 'unenforced' }
+    'missing graph' = { $s.Attachment.configuration.PSObject.Properties.Remove('dependency_graph') }
+    'disabled alerts' = { $s.Attachment.configuration.dependabot_alerts = 'disabled' }
+    'unmanaged security updates' = { $s.Attachment.configuration.dependabot_security_updates = 'not_set' }
+    'no push restriction' = { $s.Push = $null }
+    'wrong repository' = { $s.Push.source = 'other/project' }
+    'inactive push rule' = { $s.Push.enforcement = 'evaluate' }
+    'push bypass' = { $s.Push.bypass_actors = $s.Policies[1].bypass_actors }
+    'missing push bypass list' = { $s.Push.PSObject.Properties.Remove('bypass_actors') }
+    'missing path exceptions' = { $s.Push.rules[0].parameters.PSObject.Properties.Remove('ignored_file_paths') }
+    'ignored private path' = { $s.Push.rules[0].parameters.ignored_file_paths = @('.env') }
+    'missing nested key protection' = {
+        $paths = $s.Push.rules[0].parameters
+        $paths.restricted_file_paths = @($paths.restricted_file_paths | Where-Object { $_ -cne '**/*.key' })
+    }
 }
 foreach ($case in $unsafe.GetEnumerator()) {
     $s = New-PolicyFixture
@@ -76,6 +114,7 @@ foreach ($case in $unsafe.GetEnumerator()) {
 
 $public = New-PolicyFixture
 $public.Repository.visibility = 'public'
+$public.Push = $null
 $public.Rules += [pscustomobject]@{ type = 'code_scanning'; ruleset_id = 1; ruleset_source = $public.Repository.full_name
     parameters = @{ code_scanning_tools = @(@{ tool = 'CodeQL'; alerts_threshold = 'errors'
         security_alerts_threshold = 'medium_or_higher' }) } }
