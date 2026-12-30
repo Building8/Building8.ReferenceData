@@ -9,6 +9,32 @@ concurrency:
   group: verify-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
+  policy:
+    name: Workflow policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check action pins, triggers and token permissions
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --proto '=https' --proto-redir '=https' --retry 3 -fsSL \
+            https://github.com/zizmorcore/zizmor/releases/download/v1.34.0/zizmor-x86_64-unknown-linux-gnu.tar.gz \
+            -o zizmor.tar.gz
+          echo '00033f081cb32597a3b65c1eb127d463fa2ea3a568ff3f0c0a0b7eeb4c0fed50  zizmor.tar.gz' | sha256sum --check -
+          tar -xzf zizmor.tar.gz zizmor
+          # Include local actions and Dependabot. Ignore checkout-supplied configuration and suppressions.
+          if ! ./zizmor --offline --no-config --no-ignores --strict-collection --collect=all \
+              --pedantic --min-severity medium --format=json --no-progress \
+              "$GITHUB_WORKSPACE" > findings.json 2> zizmor.log; then
+            echo 'Workflow policy failed. Check syntax and run zizmor locally for details.'
+            # Only report rule names. Diagnostics may contain sensitive source excerpts.
+            jq -r 'map(.ident) | unique[] | select(test("^[a-z0-9-]+$"))' findings.json
+            exit 1
+          fi
   secrets:
     name: Secret scan
     runs-on: ubuntu-latest
@@ -44,6 +70,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Test main branch protections with local fixtures
+        shell: pwsh
+        run: ./scripts/test-main-policy.ps1
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 10.0.x

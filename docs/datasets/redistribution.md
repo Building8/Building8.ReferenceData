@@ -1,6 +1,6 @@
 # Reusing OpenDepreciation material
 
-**Reviewed on 30 December 2026.** The software, the ATO's ruling tables and the Register's legislative texts have different terms. This guide records the basis for the project's handling of each source. It is a technical review. Obtain legal advice before offering a commercial service or distributing material with uncertain rights.
+**Reviewed on 30 December 2026.** This open-source project supplies software, synthetic examples and reviewed source definitions. Operators build their own catalogues. Building8 does not sell the data. The software, the ATO's ruling tables and the Register's legislative texts have different terms. This guide records a technical review of those terms. It is not legal advice.
 
 | Material | Reuse basis | What to retain |
 |---|---|---|
@@ -26,10 +26,20 @@ The Register supplies the principal texts for later editions and some amendments
 3. Distribute the notices with CSV, SQLite or NDJSON files. The CLI includes `NOTICE.txt` with new exports and comparison bundles. Older immutable release files keep their original notices. Include the current disclaimer alongside them, or use a new export from the pinned release. No blanket licence covers the combined output.
 4. Keep logos, seals, unrelated web content, source caches and raw PDFs out of the repository. Check third-party rights separately. Repeat the source review for each new dataset or instrument.
 
-## Before selling data or offering a hosted service
+## Paid integration and technical support
 
-Seek written clarification from the ATO for the proposed use of the historical schedules. Supply the exact dated links and a sample output with attribution. Keep any correspondence outside the repository. A question to adapt for the actual service follows.
+An optional managed service could charge for installation, connecting an asset register, monitoring and technical support. Record who obtains the source files, who approves releases, where copies are stored and who receives the results. The actual work and material supplied matter even when the invoice covers integration alone.
 
-> We extract Tables A and B from eight historical versions of TR 2000/18. We normalise dates, headings and fractions, credit the ATO and link to each dated ruling. We obtain legislation separately from the Federal Register. Could you confirm whether any additional terms apply to distributing these derived rows as public data files or serving them through a paid API? Are there access conditions for fetching and periodically verifying these eight URLs?
+| Service activity | Practical boundary |
+|---|---|
+| Install a connector | Test with the synthetic demo. Let the operator retrieve and approve sources in their own environment. Preserve the notice, release ID and evidence when displaying a lookup. |
+| Support an asset register | Diagnose a failed connection or show how to retrieve a record. Leave asset classification and the choice of applicable life to the user or their registered adviser. |
+| Host a catalogue or supply preloaded rows | Review the exact sources and delivery model before offering this feature. The ATO terms give no blanket exemption for managed services. Seek written clarification for any uncertain rights, including automated retrieval or redistribution of historical ruling tables. |
 
-Have Australian counsel review the actual product, pricing, user experience and terms. In particular, consider [non-excludable consumer guarantees](https://www.accc.gov.au/consumers/buying-products-and-services/consumer-rights-and-guarantees) and [Tax Practitioners Board guidance for digital service providers](https://www.tpb.gov.au/tpb-gs-14-2011-digital-service-providers-and-tax-agent-services-act-2009). A disclaimer alone cannot settle how a service is regulated. Keep the [reference-only boundary](../decisions/003-reference-only.md) under review as features change.
+**Tax agent registration is a separate question.** The [Tax Practitioners Board examples 21 and 44](https://www.tpb.gov.au/tax-agent-services) distinguish general installation from choosing tax codes for a particular customer. Configuring software to deliver a specific tax outcome that a user can reasonably be expected to rely on may require registration. A bundled fee can count and a disclaimer alone cannot resolve the issue. See the [digital service provider guidance, paragraphs 8 and 17–23](https://www.tpb.gov.au/tpb-gs-14-2011-digital-service-providers-and-tax-agent-services-act-2009).
+
+Before offering paid services, review the actual workflow, support procedures, contract and [non-excludable consumer guarantees](https://www.accc.gov.au/consumers/buying-products-and-services/consumer-rights-and-guarantees) with Australian counsel. Keep the [reference-only boundary](../decisions/003-reference-only.md) under review as features change.
+
+If clarification is needed, attach the exact dated links and a sample output with attribution. Adapt this question to the proposed arrangement and keep any correspondence outside the repository.
+
+> We provide open-source software for extracting Tables A and B from eight historical versions of TR 2000/18. Operators retrieve and approve the sources in their own environments. We are considering charging for installation and technical support. Each lookup credits the ATO, links to the dated ruling and identifies changes to the presentation. Do any additional conditions apply to this arrangement, periodic source verification or a separate option where we host the derived rows for the operator?
