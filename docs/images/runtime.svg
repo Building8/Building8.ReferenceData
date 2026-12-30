@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="125" height="20" viewBox="0 0 125 20" role="img" aria-labelledby="title">
+  <title id="title">target .NET 10</title>
+  <clipPath id="clip"><rect width="125" height="20" rx="4"/></clipPath>
+  <g clip-path="url(#clip)">
+    <path fill="#273748" d="M0 0h125v20H0z"/>
+    <path fill="#5b48b3" d="M62 0h63v20H62z"/>
+  </g>
+  <g transform="translate(6 4)" fill="none" stroke="#e4eef6" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m4 2-4 4 4 4m4-8 4 4-4 4"/>
+  </g>
+  <g font-family="Verdana,Arial,sans-serif" font-size="11" fill="#fff">
+    <text x="23" y="14">target</text>
+    <text x="93.5" y="14" text-anchor="middle">.NET 10</text>
+  </g>
+</svg>

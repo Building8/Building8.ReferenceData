@@ -1,5 +1,11 @@
 # Building8.ReferenceData
 
+[![Verify build and tests](https://github.com/Building8/Building8.ReferenceData/actions/workflows/verify.yml/badge.svg?branch=main&event=push)](https://github.com/Building8/Building8.ReferenceData/actions/workflows/verify.yml)
+[![Nightly build](https://github.com/Building8/Building8.ReferenceData/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/Building8/Building8.ReferenceData/actions/workflows/nightly.yml)
+[![Source version v0.1.0](docs/images/source-version.svg)](Directory.Build.props)
+[![Target .NET 10](docs/images/runtime.svg)](global.json)
+[![Code licence Apache-2.0](docs/images/licence.svg)](LICENSE)
+
 **Look up a published value, see when it changed and trace it to the original row.** Building8.ReferenceData turns published schedules into versioned SQLite databases, CSV files and JSON records. One .NET 10 query service powers the CLI, REST API and seven Model Context Protocol tools.
 
 [Run the demo](#run-your-first-query) · [Check historical coverage](#how-far-back-can-i-search) · [Try an asset register](docs/examples/asset-register.md) · [Read the architecture](docs/architecture/design.md) · [Review the evidence](docs/datasets/open-depreciation.md) · [Contribute](CONTRIBUTING.md)
@@ -123,6 +129,7 @@ The [Apache-2.0 licence](LICENSE) covers original code and original synthetic ex
 ## Development
 
 - [Five-minute review](docs/development/review.md) with expected results and failure cases
+- [Nightly builds](docs/development/nightly.md) with dated prerelease versions, package checks and SHA-256 verification
 - [Architecture and versioning](docs/architecture/design.md) and [design decisions](docs/decisions/)
 - [OpenDepreciation data dictionary and live audit](docs/datasets/open-depreciation.md)
 - [Add a dataset](docs/development/adding-a-dataset.md) and [contribute](CONTRIBUTING.md)

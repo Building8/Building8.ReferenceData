@@ -9,7 +9,9 @@ try {
     $items = Get-ChildItem -LiteralPath $packages -Filter '*.nupkg'
     if ($items.Count -ne 6) { throw "Expected six reusable library packages. Found $($items.Count)." }
     $references = foreach ($item in $items) {
-        if ($item.BaseName -notmatch '^(Building8\.ReferenceData\..+)\.(\d+\.\d+\.\d+)$') { throw $item.Name }
+        if ($item.BaseName -notmatch '^(Building8\.ReferenceData\.[A-Za-z.]+)\.(\d+\.\d+\.\d+(?:-nightly\.\d{8}\.\d+\.\d+)?)$') {
+            throw $item.Name
+        }
         $assembly, $version = $Matches[1], $Matches[2]
         $archive = [System.IO.Compression.ZipFile]::OpenRead($item.FullName)
         try {
@@ -22,7 +24,7 @@ try {
                 !$doc.Root.Element('members').Element('member')) { throw "Invalid XML documentation in $($item.Name)" }
             Write-Host "$assembly ships XML documentation for $(@($doc.Root.Element('members').Elements('member')).Count) members."
         } finally { $archive.Dispose() }
-        '    <PackageReference Include="{0}" Version="{1}" />' -f $assembly, $version
+        '    <PackageReference Include="{0}" Version="[{1}]" />' -f $assembly, $version
     }
     @"
 <Project Sdk="Microsoft.NET.Sdk.Web">

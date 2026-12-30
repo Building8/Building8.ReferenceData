@@ -177,8 +177,9 @@ public static class HistoricalSchedules
         string intro = review.IsRuling
             ? $"Based on Australian Taxation Office TR 2000/18 historical Tables A and B, accessed {date}. © Australian Taxation Office for the Commonwealth of Australia.\n" +
               "Derived schedule with headings, fractions and dates normalised. Check the historical source and relevant amendments.\n" +
-              "ATO website permission allows copying, adaptation and distribution without implying ATO or Commonwealth endorsement. " +
-              "https://www.ato.gov.au/about-ato/using-our-website • No endorsement or tax advice."
+              "ATO website permission generally allows copying, adaptation and distribution without implying ATO or Commonwealth endorsement. " +
+              "Check item-specific restrictions before sale or inclusion in a product for sale. " +
+              "https://www.ato.gov.au/law/view?fid=helpabout • https://www.ato.gov.au/about-ato/using-our-website • No endorsement or tax advice."
             : FederalRegister.RegisterNotice(review.Source, downloadedAt);
         if (review.IsRuling && review.Files.Length > 1)
             intro += $"\nBased on content from the Federal Register of Legislation at {date}. For the latest information on Australian Government legislation please go to https://www.legislation.gov.au.\n" +

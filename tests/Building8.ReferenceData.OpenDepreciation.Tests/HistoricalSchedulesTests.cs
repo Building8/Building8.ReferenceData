@@ -102,6 +102,8 @@ public sealed class HistoricalSchedulesTests
             bool ruling = source.SeriesId == "TR2000/18";
             bool register = !ruling || HistoricalSchedules.FileNames(source.SourceId).Length > 1;
             Assert.Equal(ruling, notice.Contains("https://www.ato.gov.au/about-ato/using-our-website"));
+            Assert.Equal(ruling, notice.Contains("https://www.ato.gov.au/law/view?fid=helpabout"));
+            Assert.Equal(ruling, notice.Contains("product for sale"));
             Assert.Equal(register, notice.Contains("https://creativecommons.org/licenses/by/4.0/"));
             Assert.Equal(register, notice.Contains("Based on content from the Federal Register of Legislation at 11 July 2025."));
             Assert.Contains("11 July 2025", notice);

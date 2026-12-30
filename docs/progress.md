@@ -17,6 +17,7 @@ Completed locally on 30 December 2026, Australian eastern time. Windows, .NET SD
 
 - [x] **Attribution and accuracy.** Added the [data disclaimer](../DISCLAIMER.md) to packages, new notices and query responses, including historical releases. Recorded [separate reuse conditions](datasets/redistribution.md) for ATO and Register sources. Identified the [feed-bin marker](datasets/marker-review.md) and replayed all 32 snapshots. The 136,187 records and their evidence were unchanged. Five advisories now explain the sign.
 - [x] **Repository controls.** Added protected-branch checks, workflow permissions, dependency review and redacted local secret scanning. See [which checks depend on public visibility](development/repository-security.md#after-an-authorised-public-transition). No publication or automatic deployment is part of these changes.
+- [x] **Nightly build rehearsal.** Built and consumed six dated prerelease packages, verified the licence and package hashes, and checked the README badges against the source version, framework and code licence. The [nightly guide](development/nightly.md) explains the schedule, visibility and retention limits.
 
 ## Final commands and results
 
@@ -28,7 +29,7 @@ Run from the repository root. [AGENTS.md](../AGENTS.md) gives the exact command 
 | `dotnet restore Building8.ReferenceData.slnx --locked-mode` | All dependencies resolved |
 | `dotnet list Building8.ReferenceData.slnx package --include-transitive --vulnerable --no-restore` | NuGet reported no known vulnerabilities across the 13 projects at review time |
 | `dotnet build Building8.ReferenceData.slnx -c Release --no-restore` | 0 warnings, 0 errors |
-| `dotnet test Building8.ReferenceData.slnx -c Release --no-build` | 138 passed, 0 failed, 0 skipped. Contract 4, Engine 46, OpenDepreciation 63, Integration 25 |
+| `dotnet test Building8.ReferenceData.slnx -c Release --no-build` | 139 passed, 0 failed, 0 skipped. Contract 5, Engine 46, OpenDepreciation 63, Integration 25 |
 | `dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests --no-restore -c Release -p:VerifyRegister=true --filter Category=Register` | Separately 1 passed, 0 failed, 0 skipped. Real network requests. Rebuilt with the default property afterwards |
 | `dotnet test tests/Building8.ReferenceData.Integration.Tests --no-restore -c Release -p:VerifyOfficialCatalogue=true --filter Category=OfficialCatalogue` | Separately 3 passed using three approved editions and a local listener |
 | `dotnet test tests/Building8.ReferenceData.Integration.Tests -c Release --no-restore -p:VerifyHistoricalCatalogue=true --filter Category=OfficialCatalogue` | 6 passed, including 64 date probes, pre-2001 rejection, principal and amendment evidence and the 2003 override in REST and SQLite |
@@ -36,7 +37,7 @@ Run from the repository root. [AGENTS.md](../AGENTS.md) gives the exact command 
 | `dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests -c Release --no-restore -p:VerifyArchive=true --filter Category=Archive` | Separately 1 passed against 11 historical documents |
 | `dotnet pack Building8.ReferenceData.slnx -c Release --no-build --output artifacts/packages` | Six reusable libraries, each with the README and XML documentation |
 | `pwsh -File ./scripts/test-packages.ps1` | Verified 423 XML member entries and a data disclaimer in every package. External temporary consumer restored the six packages with a fresh dependency cache and ran successfully |
-| `pwsh -File ./scripts/test-clean.ps1` | PowerShell clean copy passed all 138 tests, verified 40/3 and bench history, and downloaded a byte-identical spreadsheet. The POSIX startup path was also exercised with Git for Windows during the initial review. |
+| `pwsh -File ./scripts/test-clean.ps1` | PowerShell clean copy passed all 139 tests, verified 40/3 and bench history, and downloaded a byte-identical spreadsheet. The POSIX startup path was also exercised with Git for Windows during the initial review. |
 | `docker compose -p b8-reference-check up --build -d` with `REFERENCE_PORT=15080` | Operator exited 0. Host ready, Fixed 40/3 and branch 0011 verified |
 | [Azure local checks](hosting/azure.md) | Bicep build and build-params passed, seven isolated shell checks passed |
 

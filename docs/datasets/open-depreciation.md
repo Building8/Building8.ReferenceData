@@ -147,7 +147,7 @@ These are selected evidence checks. To reconstruct a full edition, verify every 
 
 ## Source notice
 
-The 2001–04 snapshots also derive from the [ATO Legal Database](https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20001221000001), © Commonwealth of Australia. The [ATO copyright notice](https://www.ato.gov.au/about-ato/using-our-website) allows adaptation and distribution without implying ATO or Commonwealth endorsement. See [source-specific terms](redistribution.md) and the [data disclaimer](../../DISCLAIMER.md). The software licence covers the code. The Register terms below concern Register material.
+The 2001–04 snapshots also derive from the [ATO Legal Database](https://www.ato.gov.au/law/view/document?docid=TXR/TR200018/NAT/ATO/00001&PiT=20001221000001), © Commonwealth of Australia. The [ATO copyright notice](https://www.ato.gov.au/about-ato/using-our-website) generally permits adaptation and distribution without implying ATO or Commonwealth endorsement. Check the [Legal Database exceptions](https://www.ato.gov.au/law/view?fid=helpabout), particularly before sale. See [source-specific terms](redistribution.md) and the [data disclaimer](../../DISCLAIMER.md). The software licence covers the code. The Register terms below concern Register material.
 
 Based on content from the Federal Register of Legislation at 30 December 2026. For the latest information on Australian Government legislation please go to https://www.legislation.gov.au.
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="20" viewBox="0 0 116 20" role="img" aria-labelledby="title">
+  <title id="title">source v0.1.0</title>
+  <clipPath id="clip"><rect width="116" height="20" rx="4"/></clipPath>
+  <g clip-path="url(#clip)">
+    <path fill="#273748" d="M0 0h116v20H0z"/>
+    <path fill="#166857" d="M64 0h52v20H64z"/>
+  </g>
+  <g transform="translate(6 4)" fill="none" stroke="#e4eef6" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M0 0h6l6 6-6 6-6-6z"/><circle cx="3.3" cy="3.3" r=".7"/>
+  </g>
+  <g font-family="Verdana,Arial,sans-serif" font-size="11" fill="#fff">
+    <text x="23" y="14">source</text>
+    <text x="90" y="14" text-anchor="middle">v0.1.0</text>
+  </g>
+</svg>

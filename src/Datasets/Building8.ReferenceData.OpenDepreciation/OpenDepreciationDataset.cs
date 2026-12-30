@@ -62,7 +62,8 @@ public sealed class OpenDepreciationDataset(bool sample = false) : IReferenceDat
           "Check the dated original and applicable legislation at https://www.legislation.gov.au/ before relying on a value. " +
           "To the extent permitted by law, the data is provided as is, without warranty of accuracy, completeness, currency or fitness for a particular purpose. " +
           "Non-excludable rights remain. Reference only. No tax, legal or financial advice or determination of eligibility or applicable life. " +
-          "Building8 is independent of the ATO and the Commonwealth of Australia. Neither endorses this project.";
+          "Building8 is independent of the ATO and the Commonwealth of Australia. Neither endorses this project. " +
+          "Check the reuse terms of each source before redistributing data.";
 
     /// <inheritdoc/>
     public string? ReviewDigestFor(SourceEdition edition) =>

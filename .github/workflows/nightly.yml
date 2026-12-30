@@ -1,0 +1,102 @@
+name: Nightly
+on:
+  schedule:
+    - cron: '37 15 * * *'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/nightly.yml
+      - scripts/test-packages.ps1
+
+permissions:
+  contents: read
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  prepare:
+    if: >-
+      github.repository == 'Building8/Building8.ReferenceData' &&
+      (github.ref == 'refs/heads/main' ||
+        (github.event_name == 'pull_request' &&
+         github.event.repository.visibility == 'private' &&
+         github.event.pull_request.head.repo.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # A rehearsal takes the version from the base branch. Both runners
+      # use the same UTC day, even when a manual build spans midnight.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Set the prerelease version
+        id: version
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content -Raw Directory.Build.props
+          $base = $props.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
+          if ($base -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Expected a numeric three-part base version.' }
+          $day = [DateTime]::UtcNow.ToString('yyyyMMdd', [CultureInfo]::InvariantCulture)
+          $version = "$base-nightly.$day.$env:GITHUB_RUN_NUMBER.$env:GITHUB_RUN_ATTEMPT"
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "Nightly version **$version** at $env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
+
+  build:
+    name: Nightly (${{ matrix.os }})
+    needs: prepare
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      NIGHTLY_VERSION: ${{ needs.prepare.outputs.version }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore locked dependencies and audit the full NuGet graph
+        run: >-
+          dotnet restore Building8.ReferenceData.slnx --locked-mode -p:Version=$env:NIGHTLY_VERSION
+          -p:NuGetAudit=true -p:NuGetAuditMode=all
+          '-warnaserror:NU1900,NU1902,NU1903,NU1904,NU1905'
+      - run: dotnet build -c Release --no-restore -warnaserror -p:Version=$env:NIGHTLY_VERSION
+      - run: dotnet test -c Release --no-build -p:Version=$env:NIGHTLY_VERSION
+      - run: dotnet pack -c Release --no-build -p:Version=$env:NIGHTLY_VERSION --output artifacts/packages
+      - run: ./scripts/test-packages.ps1
+      - name: Check package names and record checksums
+        shell: bash
+        run: |
+          cp LICENSE artifacts/packages/
+          cd artifacts/packages
+          packages=(Building8.ReferenceData.*."$NIGHTLY_VERSION".nupkg)
+          test "${#packages[@]}" -eq 6
+          sha256sum "${packages[@]}" LICENSE > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          sed 's/^/    /' SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain the private Linux build for review
+        if: >-
+          runner.os == 'Linux' && github.event_name != 'pull_request' &&
+          github.event.repository.visibility == 'private' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Building8.ReferenceData-${{ env.NIGHTLY_VERSION }}
+          retention-days: 7
+          if-no-files-found: error
+          include-hidden-files: false
+          path: |
+            artifacts/packages/Building8.ReferenceData.*.${{ env.NIGHTLY_VERSION }}.nupkg
+            artifacts/packages/LICENSE
+            artifacts/packages/SHA256SUMS
