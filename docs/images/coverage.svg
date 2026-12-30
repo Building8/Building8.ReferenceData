@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="292" viewBox="0 0 1120 292" role="img" aria-labelledby="title desc">
+  <title id="title">Which dates can the catalogue answer?</title>
+  <desc id="desc">Archive research starts in January 2001. Seven windows in 2002 to 2004 need consolidation. Earlier Register files from 2005 to June 2021 await review. The three validated editions start 1 July 2021.</desc>
+  <defs>
+    <pattern id="gap" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <path stroke="#e9b366" stroke-width="4" d="M0 0V10"/>
+    </pattern>
+    <style>
+      text {font-family: "Segoe UI", Arial, sans-serif; fill:#ecf4fc; font-size:18px}
+      .time {font-weight:700; font-size:20px}
+      .tag {font-weight:700; font-size:15px; letter-spacing:1.8px}
+      .note {fill:#bbcfe3}
+    </style>
+  </defs>
+  <rect width="1120" height="292" rx="18" fill="#0d1b2d"/>
+  <text x="32" y="43" class="tag" style="fill:#afd0f5">HISTORICAL RESEARCH</text>
+  <text x="817" y="43" class="tag" style="fill:#83e9c8">REVIEWED EDITIONS</text>
+  <path d="M32 64H776 M32 64v9 M776 64v9" fill="none" stroke="#507396" stroke-width="2"/>
+  <path d="M817 64H1087 M817 64v9 M1087 64v9" fill="none" stroke="#60c5ac" stroke-width="2"/>
+  <text class="time" x="32" y="112">2001</text>
+  <text class="time" x="276" y="112">2002 – 2004</text>
+  <text class="time" x="546" y="112">2005 – Jun 2021</text>
+  <text class="time" x="817" y="112" style="fill:#83e9c8">From 1 Jul 2021</text>
+  <rect x="32" y="132" width="234" height="14" rx="4" fill="#87aedd"/>
+  <rect x="276" y="132" width="260" height="14" rx="4" fill="url(#gap)" stroke="#e9b366"/>
+  <rect x="546" y="132" width="230" height="14" rx="4" fill="#87aedd"/>
+  <rect x="817" y="132" width="270" height="14" rx="4" fill="#73deb9"/>
+  <text x="32" y="182">ATO schedules</text>
+  <text x="32" y="211" class="note">Register series</text>
+  <text x="32" y="235" class="note">starts in July</text>
+  <text x="276" y="182" style="fill:#ffd498">7 compilation gaps</text>
+  <text x="276" y="211" class="note">Reconcile amendments</text>
+  <text x="276" y="235" class="note">and dated schedules</text>
+  <text x="546" y="182">Register files</text>
+  <text x="546" y="211" class="note">Full schedule review</text>
+  <text x="546" y="235" class="note">still needed</text>
+  <text x="817" y="182">3 full texts checked</text>
+  <text x="817" y="211" class="note">Query after approval</text>
+  <text x="817" y="235" class="note">in your local catalogue</text>
+  <text x="1086" y="272" style="font-size:14px;fill:#9ab5d3" text-anchor="end">Periods shown at different scales</text>
+</svg>

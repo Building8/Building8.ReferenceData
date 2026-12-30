@@ -1,6 +1,6 @@
 # Verification log
 
-Completed locally on 30 December 2026, Australian eastern time. Windows, .NET SDK 10.0.203, .NET 10 runtime, Docker Engine 29.6.1. Local verification only. No push, package upload, infrastructure provisioning or deployment.
+Completed locally on 30 December 2026, Australian eastern time. Windows, .NET SDK 10.0.203, .NET 10 runtime, Docker Engine 29.6.1. The results below cover local checks. See the GitHub Actions run for the exact commit under review. No packages or infrastructure were deployed.
 
 ## Milestones
 
@@ -12,6 +12,8 @@ Completed locally on 30 December 2026, Australian eastern time. Windows, .NET SD
 - [x] **D. Clean-room handover.** Restored locks after fixing the NuGet advisory and selecting MIT-licensed schema dependencies. Fixed a Windows Git exclusion that omitted the SQLite project. An intermittent Windows staging rename error was reproduced, then addressed with bounded retries around the atomic operation. A disposable source-only copy built, tested, packed and ran the PowerShell demo successfully with the same SIM-2 release ID. The check uses the Git index with no prebuilt database or repository build cache.
 - [x] **Public review.** Enforced public API XML documentation, tested the package payloads and expanded the [local walkthrough](development/local.md). Strengthened catalogue validation, correction checks, replay, filtering, transport configuration and CLI argument handling. Rechecked the three reviewed sources and verified two changes of scope across 1 July 2022 in SQLite and REST. See the [historical checks](datasets/open-depreciation.md#verify-the-2022-change-of-scope).
 
+- [x] **Archive review.** Inventoried 31 principal version windows. Checked the original 2001 determination and ten amending texts, including the January 2003 changes to lifts and escalators. Added a [historical source map](datasets/historical-sources.md) and verified that uncovered early dates return HTTP 422. Full pre-July 2021 editions remain outside the approved catalogue.
+
 ## Final commands and results
 
 Run from the repository root. [AGENTS.md](../AGENTS.md) gives the exact command sequence. The [operator runbook](development/runbook.md) covers local import, comparison, correction and recovery.
@@ -22,12 +24,13 @@ Run from the repository root. [AGENTS.md](../AGENTS.md) gives the exact command 
 | `dotnet restore Building8.ReferenceData.slnx --locked-mode` | All dependencies resolved |
 | `dotnet list Building8.ReferenceData.slnx package --include-transitive --vulnerable --no-restore` | NuGet reported no known vulnerabilities across the 13 projects at review time |
 | `dotnet build Building8.ReferenceData.slnx -c Release --no-restore` | 0 warnings, 0 errors |
-| `dotnet test Building8.ReferenceData.slnx -c Release --no-build` | 91 passed, 0 failed, 0 skipped. Contract 4, Engine 38, OpenDepreciation 30, Integration 19 |
+| `dotnet test Building8.ReferenceData.slnx -c Release --no-build` | 94 passed, 0 failed, 0 skipped. Contract 4, Engine 38, OpenDepreciation 33, Integration 19 |
 | `dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests --no-restore -c Release -p:VerifyRegister=true --filter Category=Register` | Separately 1 passed, 0 failed, 0 skipped. Real network requests. Rebuilt with the default property afterwards |
-| `dotnet test tests/Building8.ReferenceData.Integration.Tests --no-restore -c Release -p:VerifyOfficialCatalogue=true --filter Category=OfficialCatalogue` | Separately 2 passed using three approved editions and a local listener |
+| `dotnet test tests/Building8.ReferenceData.Integration.Tests --no-restore -c Release -p:VerifyOfficialCatalogue=true --filter Category=OfficialCatalogue` | Separately 3 passed using three approved editions and a local listener |
+| `dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests -c Release --no-restore -p:VerifyArchive=true --filter Category=Archive` | Separately 1 passed against 11 historical documents |
 | `dotnet pack Building8.ReferenceData.slnx -c Release --no-build --output artifacts/packages` | Six reusable libraries, each with the README and XML documentation |
-| `pwsh -File ./scripts/test-packages.ps1` | Verified 376 XML member entries. External temporary consumer restored the six packages with a fresh dependency cache and ran successfully |
-| `pwsh -File ./scripts/test-clean.ps1` | PowerShell and `-UseSh` (Git for Windows) clean copies passed all 91 tests, verified 40/3 and the bench history, and downloaded a byte-identical spreadsheet |
+| `pwsh -File ./scripts/test-packages.ps1` | Verified 397 XML member entries. External temporary consumer restored the six packages with a fresh dependency cache and ran successfully |
+| `pwsh -File ./scripts/test-clean.ps1` | PowerShell clean copy passed all 94 tests, verified 40/3 and bench history, and downloaded a byte-identical spreadsheet. The POSIX startup path was also exercised with Git for Windows during the initial review. |
 | `docker compose -p b8-reference-check up --build -d` with `REFERENCE_PORT=15080` | Operator exited 0. Host ready, Fixed 40/3 and branch 0011 verified |
 | [Azure local checks](hosting/azure.md) | Bicep build and build-params passed, seven isolated shell checks passed |
 
@@ -35,4 +38,4 @@ Local evidence is in `artifacts/test-results/`, `artifacts/clean-run.log`, `arti
 
 ## Resume
 
-No offline failures or blocked source downloads remain. To pick up work, restore in locked mode, build Release, rerun the suite and compare live discovery with the pinned source list. Stop on changed bytes, changed parts or an unreviewed replacement. Keep affected data staged until independently reconciled. The [roadmap](roadmap.md) lists the next acceptance checks. External issuer, real Azure permissions, ETag conflicts and cross-replica refresh still need separate infrastructure verification. Hosted CI itself has not run.
+No offline failures or blocked source downloads remain. To pick up work, restore in locked mode, build Release, rerun the suite and compare live discovery with the pinned source list. Stop on changed bytes, changed parts or an unreviewed replacement. Keep affected data staged until independently reconciled. The [roadmap](roadmap.md) lists the next acceptance checks. External issuer, real Azure permissions, ETag conflicts and cross-replica refresh still need separate infrastructure verification.

@@ -1,6 +1,8 @@
 # Local operator runbook
 
-Run these PowerShell examples from the solution root. Use a single operator per catalogue. Store the catalogue on a local volume with atomic rename and give the serving account read access only. Keep private source caches and intermediate exports out of Git.
+Use this guide to approve one edition, verify the result and recover from a failed attempt. For a first look at the data, start with [the local walkthrough](local.md). To practise a blocked import, build below and jump to the [offline rehearsal](#offline-rehearsal).
+
+Run each block in the same PowerShell 7 terminal from the solution root. Stop at a failed command. Use one operator per catalogue and a local volume with atomic rename. Give the serving account read access only. Keep private source caches and intermediate exports out of Git.
 
 ```powershell
 dotnet restore Building8.ReferenceData.slnx --locked-mode
@@ -11,64 +13,156 @@ $store = 'artifacts/government'
 dotnet $cli --help
 ```
 
+## How an edition reaches readers
+
+The import checks the files. You decide whether to approve them. Readers see a change only when the operator successfully switches `current.json` to a verified revision.
+
+```mermaid
+flowchart TD
+    Source["Discover and inspect an edition"] --> Stage["Import to staging"]
+    Stage --> Gate{"Quality accepted?"}
+    Gate -->|No| Hold["Inspect diagnostics and ledger"]
+    Gate -->|Yes| Review["Review source, coverage and evidence"]
+    Review --> Check{"Approved and validated?"}
+    Check -->|No| Hold
+    Check -->|Yes| Promote["Promote the exact release ID"]
+    Promote --> Build["Build and verify history and SQLite"]
+    Build -->|Pass| Switch["Switch current.json"]
+    Build -->|Fail| Stay["Leave the pointer unchanged"]
+    Hold --> Stay
+```
+
+If this is the first import, a blocked operation leaves the store without an active revision. For an established store, the previous revision stays available. A directory under `releases/` alone cannot tell you what readers see. Check `status` and the selected entries in `releases`. See the [store layout](../architecture/design.md#what-lives-in-the-store) for the purpose of each directory.
+
 ## Official releases
 
-1. Discover all relevant versions. Review registration, commencement, coverage, rectification and document parts. See [reviewed sources](../../sources/sources.json), [layout decisions](../../sources/review.json) and the [audit guide](../datasets/open-depreciation.md). A new instrument, unknown digest or incomplete layout needs explicit review. The extractor accepts a reviewed complete HTML document. It never follows links in document content.
-2. Stage one candidate. No activation happens here. For an initial full historical catalogue repeat the sequence below with `F2021C00658`, `F2022C00749` and `F2025L01097`. Leave at least ten seconds between separate Register website requests. Backfill works in any order.
+### 1. Check the source
+
+Review registration, commencement, coverage, rectification and document parts against the [reviewed sources](../../sources/sources.json), [layout decisions](../../sources/review.json) and [audit guide](../datasets/open-depreciation.md). The Register API supplies metadata. Extraction uses the reviewed full HTML document and never follows links inside it. A new instrument, unknown digest or incomplete layout needs explicit review.
 
 ```powershell
 dotnet $cli discover
+```
+
+### 2. Stage a candidate
+
+Leave at least ten seconds between separate Register website requests. Import one edition at a time. To reproduce the 2022 and 2025 boundary checks, repeat steps 2–4 for `F2021C00658`, `F2022C00749` and `F2025L01097`, setting `$source` to the chosen ID each time. Imports can run in any order. Keep `artifacts/government` separate from the synthetic store.
+
+```powershell
 $source = 'F2025L01097'
 $candidate = dotnet $cli import --root $store --source $source | ConvertFrom-Json
+$stageExit = $LASTEXITCODE
+$candidate.directory
 $candidate.quality | ConvertTo-Json -Depth 6
+if ($stageExit -ne 0 -or !$candidate.quality.accepted) { throw 'Import failed or blocked. Inspect the stage before continuing.' }
 ```
 
 For a previously downloaded reviewed document, add `--file .\path\document_1.html --downloaded yyyy-MM-dd` with its actual Australian download date. The local file still needs the matching source ID, metadata and reviewed digest. A local date has day precision, stored as 00:00 UTC. Keep the actual network receipt privately if known. Recheck the Register before approving a local replay.
 
-3. Inspect `$candidate.directory`. Review `quality.json` and `ledger.ndjson`, exact numeric pairs, date headings, scope and samples at the beginning, middle and end of each table. Check `NOTICE.txt` against [Register terms](https://www.legislation.gov.au/terms-of-use). Keep uncertain content local. All diagnostics marked blocking require a fix. Exit code 2 means a blocked stage, 1 means a command failure. Neither can advance the pointer.
-4. Verify the candidate. Only after review, explicitly promote it. The first promotion creates `current.json`. The prior pointer value, if any, is a rollback target.
+### 3. Inspect the evidence and validate the files
+
+Exit code 1 means the command failed. Exit code 2 means the quality checks blocked the stage. For a blocked candidate start with the report and ledger in `$candidate.directory`. Resolve every blocking diagnostic before trying again. For an accepted candidate check all four areas below.
+
+| File | What to check |
+|---|---|
+| `quality.json` | Read warnings and compare counts with the reviewed document. Investigate unexpected changes. |
+| `ledger.ndjson` | Check the classification of headers, groups, numeric entries, referrals and blank rows against the original layout. |
+| `records.ndjson` | Sample both tables at the beginning, middle and end. Check exact fractions, headings, parent paths, date meanings and evidence locators. |
+| `NOTICE.txt` | Verify the source, retrieval date, attribution and changes against the [Register terms](https://www.legislation.gov.au/terms-of-use). Keep uncertain content local. |
 
 ```powershell
-if (!$candidate.quality.accepted) { throw 'Review blocked input' }
+if (!$candidate.quality.accepted -or !$candidate.releaseId) { throw 'No accepted candidate.' }
 $id = $candidate.releaseId
 dotnet $cli validate --root $store --release $id
 if ($LASTEXITCODE) { throw 'Integrity check failed' }
-if (Test-Path "$store/current.json") { $previous = Get-Content -Raw "$store/current.json" | ConvertFrom-Json }
-dotnet $cli promote --root $store --release $id
-dotnet $cli status --root $store
-dotnet $cli search --root $store --q 'Digital LED screens' --filter table=B --release F2025L01097
 ```
 
-5. Use `dotnet $hostDll --root $store` to serve that catalogue on loopback. Check `/health` and `/ready`. The local CLI can also query files directly. For the 2025 boundary, after approving both C08 and its replacement, run the following.
+### 4. Approve locally
+
+Run this block only after review and successful validation. Record the prior revision so that you can restore it later. The first promotion creates `current.json`. Promoting an already selected release returns the existing revision.
+
+```powershell
+$previous = $null
+if (Test-Path "$store/current.json") {
+    $previous = Get-Content -Raw "$store/current.json" | ConvertFrom-Json
+    Write-Host "Rollback revision $previous"
+}
+$promotion = dotnet $cli promote --root $store --release $id | ConvertFrom-Json
+if ($LASTEXITCODE) { throw 'Promotion failed. Check the active revision.' }
+$active = dotnet $cli status --root $store | ConvertFrom-Json
+if ($LASTEXITCODE -or $active.id -ne $promotion.revision) { throw 'Unexpected active revision.' }
+$active.database
+```
+
+### 5. Confirm coverage and serve
+
+Check which editions readers can actually use. The CLI reads the catalogue directly, even with the server stopped.
+
+```powershell
+$published = dotnet $cli releases --root $store | ConvertFrom-Json
+$published.coverage | Format-Table sourceId, from, toExclusive, stale
+dotnet $cli search --root $store --q 'Digital LED screens' --filter table=B --release $id
+```
+
+For the following boundary check, first confirm you have both `F2022C00749` and `F2025L01097` in the coverage list.
 
 ```powershell
 dotnet $cli search --root $store --asOf 2025-09-15 --q 'Hat pressing machines' --filter industry=13510
 dotnet $cli search --root $store --asOf 2025-09-16 --q 'Hat pressing machines' --filter industry=13510
 ```
 
-These produced C08 and the 2025 as-made text respectively. The adapter uses the Australian eastern calendar in `Australia/Sydney`. A pinned release ID always identifies one extraction. A source ID is a convenience alias for the preferred build and may change with a correction. Unknown coverage returns a separate error. After 30 days a stale production selection requires an explicit release or date. Use `dotnet $cli reverify --root $store --release $id` to recheck publisher metadata and content online. It creates a new approval revision only if the selected publication still matches. A change requires review and a fresh import.
+Expect `F2022C00749` on 15 September and `F2025L01097` on 16 September. Compare the returned source IDs even when the numeric value stays the same. The adapter uses the calendar in `Australia/Sydney`. A full release ID pins one extraction. A source ID follows the preferred build after corrections.
 
-### Recover, correct and retain
+An uncovered date returns HTTP 422 through REST. A row's date column does not extend the edition's coverage. For example, if your earliest approved edition starts in 2021, a request for 2003 remains uncovered even if one row mentions 2003. See [how history is built](../architecture/design.md#three-editions-two-values).
 
-- For a failed run, read `current.json` and `status` first. Check `staging/` for a report or partial operation. Re-run the same stage and validate it. If an interruption left a verified but unselected release, retry promotion by its full ID. The old revision remains readable.
-- `dotnet $cli rollback --root $store --revision $previous` verifies the earlier revision and restores its selection. Save the later revision ID for a forward switch. Keep complete revision directories while readers and cursors might still use them.
-- For a missing or damaged SQLite file run `dotnet $cli reindex --root $store`. This requires the current pointer, catalogue descriptor and matching release directories. Neither source bytes nor an existing database is needed. For a corrupted immutable export restore the exact verified bytes from a trusted backup, or roll back to a healthy revision. Never repair a checksum by editing the manifest.
-- For a parser fix, update the adapter version, preserve the original bytes and stage with `--supersedes <selected-release-id> --reason "Corrected heading scope"`. Keep source ID and start unchanged. Validate, compare the staged files and approve separately. The older build remains pinned. Comparing builds of one edition marks a correction.
-- Optional `--mappings path.json` accepts an array of objects containing `sourceSha256`, `originalId`, `reviewedId` and `reason`. Use version-controlled one-to-one decisions only. A changed digest, missing row, duplicated input mapping or resulting identity collision blocks the stage. Splits and mergers stay unmatched, with suggestions for review. Preserve the reviewed mapping when reproducing an extraction.
-- Back up approved release directories, catalogue descriptors, approval evidence, private sources and mappings. Retain old releases for historical consumers. There is no automatic garbage collection. Inspect for references across every retained catalogue before removing abandoned work. Restrict access to private cache and staging folders.
+Start the local server with `dotnet $hostDll --root $store`. Open [health](http://127.0.0.1:5080/health), [readiness](http://127.0.0.1:5080/ready) and [the dataset details](http://127.0.0.1:5080/v1/datasets/au.ato.effective-life). Look for `ready: true` and the same coverage as above. Press **Ctrl+C** to stop.
+
+## Recover, correct and retain
+
+| Symptom | First action |
+|---|---|
+| Import or promotion interrupted | Read `current.json` and `status`. Inspect `staging/`. Re-run the stage and validate it. If the interruption left a verified candidate outside the active catalogue, retry promotion by its full release ID. |
+| Wrong selection activated | Save the current revision ID for a forward switch. If you recorded an earlier revision, `dotnet $cli rollback --root $store --revision $previous` verifies that revision and restores its selection. |
+| SQLite database missing or damaged | Run `dotnet $cli reindex --root $store`. This rebuilds from the current pointer, catalogue descriptor and matching release directories. It needs no original source download. |
+| Immutable export corrupted | Restore the exact verified bytes from a trusted backup or roll back to a healthy revision. Never edit the manifest to match damaged bytes. |
+| Selection more than 30 local calendar days past verification | Production lookups require an explicit date or release. Run `dotnet $cli reverify --root $store --release $id` for the affected selected release. Matching metadata and bytes allow a fresh approval revision. Changed sources need a new import and review. |
+
+### Correct an extraction
+
+For a parser fix, update the adapter version, preserve the original bytes and stage with `--supersedes <selected-release-id> --reason "Corrected heading scope"`. Keep the source ID and start unchanged. Validate, compare the staged files and approve separately. The older build remains available by release ID. A comparison between builds of one edition marks a correction.
+
+Optional `--mappings path.json` accepts an array of objects containing `sourceSha256`, `originalId`, `reviewedId` and `reason`. Use version-controlled one-to-one decisions only. A changed digest, missing row, duplicated input mapping or resulting identity collision blocks the stage. Splits and mergers stay unmatched, with suggestions for review. Preserve the reviewed mapping when reproducing an extraction.
+
+### Keep recovery possible
+
+Back up approved release directories, catalogue descriptors, approval evidence, private sources and mappings. Retain complete old revisions while readers or cursors might still use them. There is no automatic garbage collection. Check for references across every retained catalogue before removing abandoned work. Restrict access to private cache and staging folders.
 
 ## Offline rehearsal
 
+The rehearsal uses only synthetic fixtures. It creates a separate local catalogue and fresh output directories each time. The final import deliberately omits a required table.
+
 ```powershell
-$demo = dotnet $cli demo --root artifacts/demo | ConvertFrom-Json
+$trial = "artifacts/rehearsal-$([guid]::NewGuid().ToString('N'))"
+$sample = "$trial/store"
+$demo = dotnet $cli demo --root $sample | ConvertFrom-Json
+if ($LASTEXITCODE) { throw 'Could not load the demo.' }
 $demo.database
-dotnet $cli search --sample --dataset sample.branches --filter weeklyHours=35
-dotnet $cli compare --sample --from SIM-1 --to SIM-2 --out artifacts/comparison-1
-dotnet $cli export --sample --release SIM-2 --q Fixed --out artifacts/filtered-1
-dotnet $cli import --sample --source SIM-4 --from 2026-07-01 --file tests/Fixtures/fixtures/ato/SIM-4.html
+dotnet $cli search --sample --root $sample --dataset sample.branches --filter weeklyHours=35
+dotnet $cli compare --sample --root $sample --from SIM-1 --to SIM-2 --out "$trial/comparison"
+dotnet $cli export --sample --root $sample --release SIM-2 --q Fixed --out "$trial/filtered"
+$blocked = dotnet $cli import --sample --root $sample --source SIM-4 --from 2026-07-01 --file tests/Fixtures/fixtures/ato/SIM-4.html | ConvertFrom-Json
+$blockedExit = $LASTEXITCODE
+$after = dotnet $cli status --sample --root $sample | ConvertFrom-Json
+if ($blockedExit -ne 2 -or $blocked.quality.accepted -ne $false -or $after.id -ne $demo.revision) {
+    throw 'Expected a blocked stage and the original revision.'
+}
+$blocked.quality.diagnostics | Format-Table
+Write-Host "SIM-4 blocked. Active revision unchanged at $($after.id)"
 ```
 
-Choose new or empty export directories. Omit filters for all rows. Comparisons include `comparison.json` and `increment.json` with base and target IDs. See [the replay contract](../architecture/design.md) and [tests](../../tests/Building8.ReferenceData.Engine.Tests/AcceptanceTests.cs). The final command deliberately exits 2. Confirm the active revision still equals `$demo.revision`. The partial snapshot cannot close an observation. Demo shortcuts default to `artifacts/demo` with `--sample`. Production commands default to `artifacts/local` when no explicit root is supplied.
+Expect a missing Table B diagnostic and an unchanged revision. The partial snapshot cannot close an observation. Inspect `$trial/comparison` for `comparison.json` and `increment.json` with base and target IDs. See [the replay contract](../architecture/design.md#comparison-and-replay) and [acceptance tests](../../tests/Building8.ReferenceData.Engine.Tests/AcceptanceTests.cs). Export directories must be new or empty. Omit filters for all rows.
+
+When no explicit root is supplied, `--sample` uses `artifacts/demo` and production commands use `artifacts/local`. The official walkthrough above explicitly selects `artifacts/government`.
 
 ## Hosting
 

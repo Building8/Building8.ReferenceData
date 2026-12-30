@@ -1,0 +1,90 @@
+[
+  {
+    "id": "F2005B01944",
+    "kind": "principal",
+    "commencement": "2001-07-01",
+    "url": "https://www.legislation.gov.au/F2005B01944/asmade/2001-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "acda44dcb26dd7909b285ebfaf508e95b56e55e639bf0921df362df3c339875d",
+    "tables": 65
+  },
+  {
+    "id": "F2005B01789",
+    "kind": "amendment",
+    "commencement": "2002-01-01",
+    "url": "https://www.legislation.gov.au/F2005B01789/asmade/2001-12-14/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "70d4d5f403765b8f1c5cc1718be62788d3595b8ea2b66ba0855f03cbd176e72e",
+    "tables": 35
+  },
+  {
+    "id": "F2005B01740",
+    "kind": "amendment",
+    "commencement": "2002-07-01",
+    "url": "https://www.legislation.gov.au/F2005B01740/asmade/2002-06-20/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "94a28e7f91081991d2ad650b6746312cba411ce1637a2c8057e6ac31cec305ee",
+    "tables": 43
+  },
+  {
+    "id": "F2005B01735",
+    "kind": "amendment",
+    "commencement": "2003-01-01",
+    "url": "https://www.legislation.gov.au/F2005B01735/asmade/2002-12-05/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "24f7c77b192ba8e008140bd0eecf41a4bd10356510e78bb7cb6aacb56043a43a",
+    "tables": 16
+  },
+  {
+    "id": "F2005B01717",
+    "kind": "amendment",
+    "commencement": "2003-01-01",
+    "url": "https://www.legislation.gov.au/F2005B01717/asmade/2003-01-01/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "e782f2ec32a0fabc156b6f96cedbdd0968ffb5298a05e270323d596119693b88",
+    "tables": 4
+  },
+  {
+    "id": "F2005B01715",
+    "kind": "amendment",
+    "commencement": "2003-07-01",
+    "url": "https://www.legislation.gov.au/F2005B01715/asmade/2003-06-10/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "b5ff9039204f45836678fdb187f3b81b3f974f1c305da87be507d2d19152d19c",
+    "tables": 23
+  },
+  {
+    "id": "F2005B01702",
+    "kind": "amendment",
+    "commencement": "2004-01-01",
+    "url": "https://www.legislation.gov.au/F2005B01702/asmade/2003-11-27/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "63b6b13e6115c618fa7972e0ef927661e38f4ec18b37ff113024f57a8fe580eb",
+    "tables": 25
+  },
+  {
+    "id": "F2005B01633",
+    "kind": "amendment",
+    "commencement": "2004-07-01",
+    "url": "https://www.legislation.gov.au/F2005B01633/asmade/2004-06-15/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "1be73ba67ef66e05f99b335fbf16302fe84f35414bb1ba290a978c63555167b9",
+    "tables": 58
+  },
+  {
+    "id": "F2005B01626",
+    "kind": "amendment",
+    "commencement": "2004-07-01",
+    "url": "https://www.legislation.gov.au/F2005B01626/asmade/2004-07-01/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "2f0de2e1681c228af0673425a82b3fb60341fafda54a4223fd054b8c13fc6751",
+    "tables": 2
+  },
+  {
+    "id": "F2005B01630",
+    "kind": "amendment",
+    "commencement": "2004-10-01",
+    "url": "https://www.legislation.gov.au/F2005B01630/asmade/2004-09-20/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "78ea727fa222e0755d3908ca1689fb038a2a13a621babdd02e572240ea2dc73a",
+    "tables": 2
+  },
+  {
+    "id": "F2005B01784",
+    "kind": "amendment",
+    "commencement": "2005-01-01",
+    "url": "https://www.legislation.gov.au/F2005B01784/asmade/2004-12-08/text/original/epub/OEBPS/document_1/document_1.html",
+    "sha256": "b5225682ffa4f9b70d0d414d5c514580d68aea0f8e06f431b28e13be4c9323e6",
+    "tables": 32
+  }
+]

@@ -33,13 +33,13 @@ public sealed record Candidate(string TitleId, string Name, string RegisterId, D
 public sealed record DiscoveryResult(SourceEdition[] Bootstrap, Candidate[] Candidates, string[] Warnings);
 
 /// <summary>Discovers Australian effective-life publications and downloads reviewed HTML sources.</summary>
-public static class FederalRegister
+public static partial class FederalRegister
 {
     const string Api = "https://api.prod.legislation.gov.au/v1/";
     static readonly JsonElement Sources = JsonSerializer.Deserialize<JsonElement>(OpenDepreciationDataset.Resource("sources.json"));
     static readonly Regex RegisterId = new(@"^F[0-9]{4}[A-Z][0-9]{5}$");
-    sealed record Title(string Id, string Name, bool IsPrincipal, bool IsInForce);
-    sealed record Version(string TitleId, DateTime Start, DateTime? End, string? RegisterId, DateTime? RegisteredAt,
+    internal sealed record Title(string Id, string Name, bool IsPrincipal, bool IsInForce);
+    internal sealed record Version(string TitleId, DateTime Start, DateTime? End, string? RegisterId, DateTime? RegisteredAt,
         string? CompilationNumber, bool IsCurrent, bool IsLatest, string Status);
     sealed record Part(string RegisterId, string TitleId, DateTime Start, DateTime RetrospectiveStart,
         int RectificationVersionNumber, int VolumeNumber, int UniqueTypeNumber);

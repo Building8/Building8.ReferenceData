@@ -43,6 +43,10 @@ The `effective_life_history` and `cross_reference_history` views give observed i
 
 ## Source discovery and coverage
 
+![Archive availability and the reviewed editions beginning 1 July 2021](../images/coverage.svg)
+
+Use [the historical guide](historical-sources.md) for older instruments. Ordinary `discover` checks the reviewed period for changes. `discover --history` also inspects superseded principal series and version windows with no ID. The [recorded inventory](register-history.json) is a metadata snapshot from 30 December 2026. Its `start` and `end` fields reproduce Register metadata. For example, the 2025 version starts on 15 September in the listing and the instrument commences on 16 September. An open end in the operator catalogue does not forecast future legislation.
+
 The [Register reuse guide](https://www.legislation.gov.au/help-and-resources/using-the-legislation-register/data-share-and-reuse), [service document](https://api.prod.legislation.gov.au/v1/), [OData metadata](https://api.prod.legislation.gov.au/v1/$metadata) and [Swagger](https://api.prod.legislation.gov.au/swagger/index.html) describe the public interfaces. Run these from the repository root after restore.
 
 ```powershell
@@ -112,6 +116,24 @@ Two examples illustrate why a name alone cannot identify a record across edition
 dotnet test tests/Building8.ReferenceData.Integration.Tests -c Release --no-restore -p:VerifyOfficialCatalogue=true --filter Category=OfficialCatalogue
 dotnet build Building8.ReferenceData.slnx -c Release --no-restore
 ```
+
+## Check the early amendments
+
+The [archive checklist](../../sources/early-history.json) pins the original July 2001 instrument and ten amending instruments by URL, hash, commencement and table count. Nine of the amendments cover the period without listed consolidations. The tenth commences on 1 January 2005. Keep this checklist separate from [approved import descriptors](../../sources/sources.json).
+
+After a locked restore, run the opt-in test from the solution root. The live run takes about two minutes. For offline replay, set `REGISTER_ARCHIVE` to an absolute directory containing the matching `<id>.html` files. The test checks all eleven hashes before relying on the corresponding text and never promotes a release. Rebuild normally afterwards.
+
+```powershell
+dotnet test tests/Building8.ReferenceData.OpenDepreciation.Tests -c Release --no-restore -p:VerifyArchive=true --filter Category=Archive
+dotnet build Building8.ReferenceData.slnx -c Release --no-restore
+```
+
+| Evidence | Original [2001 text](https://www.legislation.gov.au/F2005B01944/asmade/2001-07-01/text/original/epub/OEBPS/document_1/document_1.html) | [Amendment from 1 January 2003](https://www.legislation.gov.au/F2005B01735/asmade/2002-12-05/text/original/epub/OEBPS/document_1/document_1.html) |
+|---|---|---|
+| Escalators | Table 48 row 7, 50/3 years | Item 7 omits the original value in physical table 11 and inserts 20 years in table 12. |
+| Lifts and elevators | Table 55 rows 26–28, electric 50/3 and hydraulic 20 years | Item 8 omits the group in physical table 13 and inserts a broader 30-year entry in table 14. |
+
+These are selected evidence checks. To reconstruct a full edition, verify every insertion, omission, substitution and retrospective amendment against a complete independent schedule. A single amendment contains obsolete **and** replacement rows. Never import it as a snapshot.
 
 ## Source notice
 

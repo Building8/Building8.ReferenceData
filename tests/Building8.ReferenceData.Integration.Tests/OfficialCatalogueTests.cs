@@ -11,6 +11,26 @@ public sealed class OfficialCatalogueTests
     private static string CatalogueRoot => Environment.GetEnvironmentVariable("REFERENCE_CATALOGUE")
         ?? Path.Combine(Demo.Repository, "artifacts", "government");
 
+    /// <summary>Missing historical editions cannot borrow a value from a later publication's row date.</summary>
+    [Fact, Trait("Category", "OfficialCatalogue")]
+    public async Task EarlyDatesRequireAnApprovedEditionEvenWhenAnAssetHasAnEarlierRowDate()
+    {
+        await using var host = await TestServer.Start(CatalogueRoot);
+        const string query = Dataset + "/records?table=B&q=Escalators&asOf=";
+        foreach (var date in new[] { "2001-07-01", "2002-12-31", "2003-01-01", "2021-06-30" })
+        {
+            using var response = await host.Http.GetAsync(query + date);
+            Assert.Equal(System.Net.HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        }
+        var first = await host.Get(query + "2021-07-01");
+        Assert.Equal("F2021C00658", first.GetProperty("source").GetProperty("sourceId").GetString());
+        var escalators = Assert.Single(first.GetProperty("records").EnumerateArray(),
+            r => r.GetProperty("label").GetString() == "Escalators (machinery and their moving parts)");
+        var data = escalators.GetProperty("data");
+        Assert.Equal("2003-01-01", data.GetProperty("sourceDate").GetProperty("value").GetString());
+        Assert.Equal(20, data.GetProperty("lifeYears").GetProperty("numerator").GetInt32());
+    }
+
     /// <summary>Replays example 1 from the explanatory statement to F2025L01097.</summary>
     [Fact, Trait("Category", "OfficialCatalogue")]
     public async Task SpecificHatPressEntrySucceedsBroaderHatMachineryCategory()

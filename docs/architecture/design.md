@@ -1,6 +1,12 @@
 # Architecture
 
-One solution builds six libraries, two composition roots and one opt-in sample. Tests exercise the same public contracts as both executables. See [project decisions](../decisions/001-projects.md) for the dependency direction.
+A reader should be able to repeat a lookup after a new edition arrives. The CLI approves **releases** and assembles them into a **catalogue revision**. The CLI, REST endpoints and MCP tools all use the same [query service](../../src/Core/Building8.ReferenceData.Engine/Queries.cs) to read a revision.
+
+[Projects](#projects) · [Identifiers](#identifiers-and-versions) · [Write path](#write-path) · [Paging](#reads-and-history) · [Historical dates](#three-editions-two-values) · [Comparisons](#comparison-and-replay)
+
+## Projects
+
+One solution builds six libraries, two executables and one opt-in sample. Tests exercise the same public contracts as both executables. See [project decisions](../decisions/001-projects.md) for the dependency direction.
 
 | Project | Owns |
 |---|---|
@@ -14,35 +20,116 @@ One solution builds six libraries, two composition roots and one opt-in sample. 
 | Host | Composition, listener or stdio, technical controls and optional local bundle refresh |
 | SampleBranches | Synthetic CSV directory, explicitly enabled |
 
-`src/Composition.cs` is linked into both executables. The registration list contains either the official adapter or the two synthetic ones. Each catalogue rejects mixed registrations. The Host normally needs read access only. In managed refresh mode it may build a private, disposable local cache. It cannot upload blobs. The CLI alone compiles the uploader.
+Both executables link [Composition.cs](../../src/Composition.cs). It registers either the official adapter or the two synthetic ones. Each catalogue rejects mixed registrations. The Host normally needs read access only. In managed refresh mode it can rebuild a private, disposable local cache. Only the CLI compiles the Blob uploader.
 
 ## Identifiers and versions
 
-| Example | What changes it |
-|---|---|
-| Engine package `0.1.0` | Shared logic or API release |
-| OpenDepreciation adapter `0.1.0` | Extraction, normalisation and identity rules |
-| `effectiveLife` schema `1` | The shape and meaning of the public payload |
-| `F2022C00749` | Publisher edition, independent of code changes |
-| `938c911ac419dfe5e404a1601a8156a132a7b092e24615537aa6760077e991f0` | One full reviewed C08 extraction in the recorded run |
-| Catalogue revision | SHA-256 of a selection, approvals and its local database digest |
+| Identifier | What it identifies | When to use it |
+|---|---|---|
+| Engine package version | Shared logic and public API | Manage library upgrades |
+| Adapter version | Extraction, normalisation and identity rules | Reproduce the parser used for a release |
+| Payload schema, e.g. `effectiveLife` v1 | Shape and meaning of record data | Validate a consumer |
+| `sourceId`, e.g. `F2022C00749` | Publisher edition | Get the selected extraction of an edition, including any approved correction |
+| `releaseId` | SHA-256 of one extraction's descriptor | Repeat a lookup against that exact build |
+| `revision` | SHA-256 of the catalogue descriptor, including approvals and the local database digest | Reproduce the selection used for a page or restore a catalogue |
+| Record `id` | Identity within a dataset, defined by its adapter | Follow a record across editions |
+
+For an audit trail, keep the dataset, `releaseId`, record `id` and evidence locator together. A change of industry or parent can give two identically named assets different record IDs. The [2022 examples](../datasets/open-depreciation.md#verify-the-2022-change-of-scope) show why this matters.
 
 Libraries inherit the default package version in the build props. Override Version in the project when releasing separately and keep the adapter's declared version aligned. A new edition may require reviewed metadata and baselines without a package or schema version change. A parser change warrants a new adapter version. Preserve a reader and schema for older versions while historical releases depend on them.
 
 ## Write path
 
-1. The CLI acquires reviewed bytes or accepts a local descriptor. Original bytes and retrieval metadata stay under `private/`. The adapter produces typed payloads, a physical row ledger and diagnostics. A source-bound mapping can explicitly correct a single ID. Generic schema and uniqueness checks run after mapping.
-2. The engine writes canonical records sorted ordinally by type and ID. Each line uses UTF-8 without BOM, lower camel case, .NET 10 System.Text.Json web defaults, declaration order, stable adapter property order and one LF. Keep fractional values as reduced integers and dates as ISO strings. The authoritative file is `records.ndjson`. Unknown schema versions block acceptance.
-3. The release ID is the lowercase SHA-256 of the compact UTF-8 serialization of the manifest's `descriptor` alone, with no trailing newline. The descriptor contains dataset, source metadata and byte hash, adapter and schema versions, hashes of schemas, ID mappings and canonical records, counts, any supersession and the optional reviewed layout digest. Schema hashes are ordered by ordinal filename and hashed as a compact JSON array. Counts follow sorted record types. The descriptor excludes release ID, CSV bytes, host paths, build time, approval time and retrieval logs. The manifest separately checksums the exports, notices and quality files. It does not hash itself.
-4. Unaccepted input retains its quality report and ledger for investigation without a promotable ID. Repeated accepted inputs reuse a verified immutable directory. Promotion pins the manifest hash, revalidates records and derives complete source-ordered coverage. The active revision is untouched on any failure. A volume drop greater than half of a record type's previous count blocks promotion. The check applies across consecutive selected editions and when a correction supersedes an existing build. Review source completeness and adapter policy before changing this conservative threshold.
-5. A single file lock serializes writers. The CLI builds a fresh catalogue in a unique directory, checks SQLite integrity and foreign keys, hashes the database and catalogue, then replaces `current.json` by a same-filesystem rename. Keep the store on a filesystem with atomic local rename. On Windows a transient reader can hold the staged file open. The writer retries only the affected rename, with six delays totalling at most 1.575 seconds. A failed writer can leave unselected files. Only entries in the revision are available through the service. The manifest and revision hashes detect unintended changes. Protect the pointer and write permissions independently.
+Start with [Stage](../../src/Core/Building8.ReferenceData.Engine/Releases.cs) to follow one extraction. Follow [Promote](../../src/Core/Building8.ReferenceData.Engine/Catalogue.cs) to see when readers can use it. For executable commands see the [operator runbook](../development/runbook.md).
+
+### What lives in the store?
+
+| Path relative to the store | Purpose |
+|---|---|
+| `private/<source hash>/` | Original bytes and retrieval receipts for audit and replay |
+| `staging/` | Quality reports, row ledgers and accepted candidates awaiting review |
+| `releases/<releaseId>/` | Immutable snapshots, manifests, CSVs, schemas and notices |
+| `catalogues/<revision>/` | Approved selection in `catalogue.json` and a rebuildable `catalogue.sqlite` |
+| `current.json` | JSON string naming the active revision |
+
+The CLI obtains reviewed bytes or accepts a local descriptor. The adapter produces typed payloads, a physical row ledger and diagnostics. A reviewed mapping tied to the source hash can correct an individual ID. The engine then checks schemas and uniqueness. Unknown schema versions block acceptance. A blocked stage retains its diagnostics and ledger and receives no promotable ID.
+
+### How do two imports reproduce a release ID?
+
+1. **Order records.** Sort by record type and then by ID using ordinal comparison. Keep fractions as reduced integer pairs and dates as ISO strings.
+2. **Write `records.ndjson`.** This is the canonical snapshot. Use .NET 10 `System.Text.Json` web defaults, lower camel case, declaration order, stable adapter property order, UTF-8 without a byte order mark and one LF per record.
+3. **Assemble the descriptor.** Include the dataset, source metadata and byte hash, adapter and schema versions, schema digest, mapping and snapshot hashes, counts, any supersession and the optional layout review digest. For the schema digest, order schema files by ordinal filename and hash the compact JSON array of their hashes. Counts follow sorted record types.
+4. **Hash the descriptor.** The release ID is the lowercase SHA-256 of compact UTF-8 JSON for the manifest's `descriptor` alone, without a trailing newline. This excludes the release ID, CSV bytes, host paths, build time, approval time and retrieval logs. The manifest separately checksums exports, notices and quality files. Its own hash is recorded at approval.
+
+A repeat import verifies and reuses an existing immutable directory. To publish a parser correction, retain the predecessor and stage a new release with the new adapter version.
+
+### When can readers see a release?
+
+Promotion revalidates records and checks coverage in source order. A drop greater than half the previous count of any record type blocks promotion. This check applies to consecutive selected editions and to the predecessor of a correction.
+
+A single local file lock serialises writers. The writer builds the index in a fresh directory, checks SQLite integrity and foreign keys, hashes the database and catalogue, then replaces `current.json` by a same-filesystem rename. Windows file locks can delay a rename. The writer retries only that rename, with six delays totalling 1.575 seconds.
+
+A failed operation can leave unselected files while the current revision remains unchanged. Readers trust only entries in the selected revision. Hashes detect unintended changes. Protect the pointer and write permissions independently.
 
 ## Reads and history
 
-The query service resolves one revision per call. It verifies the index hash on first use or change, then opens read-only SQLite connections. A continuation contains the revision, query fingerprint, release and offset. It conveys no authority. Repeat all filter arguments and retain old revisions for active clients. Limits are 1–100 records, default 50. Query text uses literal folded substring matching. Dataset filters are declared by each adapter. File downloads require exact membership in the approved manifest and a matching checksum.
+### What happens if an operator promotes between pages?
 
-Source dates are inclusive at the start and exclusive at the end. An open end may close at the next selected start. Explicit gaps stay gaps. Overlaps block activation. Unpinned reads use the adapter's local day and reject coverage more than 30 days past verification in production. Explicit dates and pinned releases still report freshness. Approval timestamps record the operator's verification decision. Reindexing does not refresh them.
+Each call resolves one revision. An initial search reads `current.json`. A continuation carries the revision from the previous page, so promotion cannot shift a row from one page to another. Here A and B stand for two retained catalogue revisions.
 
-Comparison joins only exact IDs in a dataset. It recursively compares label, version, type and payload fields, separating declared annotation fields, locator changes and raw evidence. Full mode includes source ID. Review candidates are bounded suggestions for unmatched rows based on overlapping label or context. Multiple candidates can indicate a split or merger. They never assert lineage. Identical adjacent values share an observation and retain evidence for each edition. Gaps, disappearance and reappearance break continuity. A corrected build replaces its predecessor in the observation sequence. The predecessor remains addressable by release ID.
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant Q as Query service
+    participant S as Catalogue
+    participant O as Operator CLI
+    C->>Q: Search, first page
+    Q->>S: Resolve current revision
+    S-->>Q: A
+    Q->>S: Search A
+    Q-->>C: Page 1 and cursor for A
+    O->>S: Promote and switch current to B
+    C->>Q: Same search with cursor
+    Q->>S: Resume A at saved offset
+    Q-->>C: Page 2 from A
+    C->>Q: New search without cursor
+    Q->>S: Resolve current revision
+    S-->>Q: B
+    Q-->>C: Page 1 from B
+```
+
+Keep old revisions available while clients are paging. A cursor carries the revision, query fingerprint, release and offset. It grants no access. Repeat the original filters on each page and stop when `nextCursor` is null. The default page size is 50 and the allowed range is 1–100.
+
+Search, individual records and history use read-only SQLite connections. The reader verifies the index hash on first use or change. Text searches match literal substrings after case folding. Each adapter declares its available filters. Comparisons load approved snapshots. File downloads require exact membership in the approved manifest and a matching checksum.
+
+### Three editions, two values
+
+In the [synthetic demo](../development/local.md), search for `Portable` in industry `01113` under **Finishing benches**. The first source row contains a date in 2017, but the first available demo edition starts in 2021. A query for 2017 therefore has no coverage. The 2025 edition moves the row and confirms the same value.
+
+```mermaid
+flowchart TB
+    A["SIM-1 · 1 Jul 2021"] -->|10 years| P["First observation"]
+    B["SIM-2 · 1 Jul 2022"] -->|8 years| Q["Second observation"]
+    C["SIM-3 · 16 Sep 2025"] -->|8 years| Q
+    P --> U["Ends before 1 Jul 2022"]
+    Q --> V["Starts 1 Jul 2022"]
+```
+
+The [history builder](../../src/Core/Building8.ReferenceData.Engine/History.cs) orders selected editions by their start dates, regardless of import order. An observation includes its start day and excludes its end day. The first observation still covers **30 June 2022**. The second starts **1 July 2022** and retains evidence from both later releases. A gap, disappearance or reappearance breaks continuity.
+
+| Question | Selector | Result |
+|---|---|---|
+| Which dates can I query? | `GET /v1/datasets/{dataset}` | Inspect `coverage` for this catalogue and its verification dates |
+| Which edition covers a day? | `asOf=YYYY-MM-DD` | Exactly one selected interval or HTTP 422 |
+| Can I repeat the original lookup? | `release=<releaseId>` | The approved build with that exact ID, even after a correction |
+| Does this search match anything? | Valid date and filters | HTTP 200 with an empty `records` array if there are no matches |
+
+Supply at most one of `asOf` and `release`. Without either selector, a lookup uses the dataset's local day. In production this fails with HTTP 422 if verification is more than 30 local calendar days old. Explicit dates and releases still report freshness in `coverage`. Reindexing preserves the original approval times.
+
+An explicit source end preserves any gap before the next edition. An open interval closes at the next selected start when one exists. Overlaps block activation. Check the returned coverage before using a date from any row as a historical lookup.
+
+### Comparison and replay
+
+[Comparison](../../src/Core/Building8.ReferenceData.Engine/Changes.cs) joins only exact IDs within one dataset. It recursively compares label, version, type and payload fields, separating declared annotations, locator changes and raw evidence. Full mode includes source ID. Similar labels or contexts can generate review suggestions for unmatched rows. Multiple suggestions can indicate a split or merger. An operator must verify any relationship. A corrected build replaces its predecessor in the observation sequence. The predecessor remains addressable by release ID.
 
 Use `Changes.Replay(snapshot, delta)` for same-dataset incremental reads. A modification closes then opens the same ID, addition opens and absence closes. Metadata-only edits carry their own evidence. A matching target is a no-op. A different base fails. The on-disk source files remain authoritative for recovery. See [acceptance tests](../../tests/Building8.ReferenceData.Engine.Tests/AcceptanceTests.cs) for executable examples.

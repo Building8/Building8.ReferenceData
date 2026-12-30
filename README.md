@@ -1,8 +1,12 @@
 # Building8.ReferenceData
 
-Turn an edition of a published schedule into a downloadable CSV, a line-oriented JSON snapshot and a searchable SQLite database. Trace a value to the exact source row and compare it across editions. The same read service powers a command line, REST and seven Model Context Protocol tools.
+**Look up a published value, see when it changed and trace it to the original row.** Building8.ReferenceData turns published schedules into versioned SQLite databases, CSV files and JSON records. One .NET 10 query service powers the CLI, REST API and seven Model Context Protocol tools.
 
-**OpenDepreciation** is the first dataset. It records published effective lives, dates, markers, hierarchy and referrals. This is unofficial reference data. It offers no tax advice, eligibility decisions or recommendations. Check the source before relying on a record.
+[Run the demo](#run-your-first-query) · [Check historical coverage](#how-far-back-can-i-search) · [Read the architecture](docs/architecture/design.md) · [Review the evidence](docs/datasets/open-depreciation.md) · [Contribute](CONTRIBUTING.md)
+
+![In the synthetic demo, Fixed at table 1 row 5 becomes an exact 40/3 years with a trace back to the source.](docs/images/trace.svg)
+
+**OpenDepreciation** is the first dataset. It preserves Australian effective-life schedules, including the headings that distinguish similarly named items. The reviewed editions start on **1 July 2021**. This is unofficial reference data. A building's age alone cannot establish the applicable schedule or tax treatment.
 
 ## Run your first query
 
@@ -36,6 +40,28 @@ Press **Ctrl+C** in terminal 1 to stop the demo. For Docker, also run `docker co
 ```sh
 dotnet run --project src/Tools/Building8.ReferenceData.Cli -c Release --no-build -- search --sample --q Fixed --release SIM-2
 ```
+
+## How far back can I search?
+
+The public Register API lists editions and document formats. The importer reads the actual HTML tables. An operator checks completeness, evidence and commencement dates before approving a release. A date on an individual row can predate the entire approved catalogue.
+
+![Historical research spans 2001 onwards, including seven missing compilations in 2002–04. The reviewed editions begin in July 2021.](docs/images/coverage.svg)
+
+| When you need… | Start here |
+|---|---|
+| A record for a covered day | [Import the reviewed editions](docs/development/local.md#6-import-and-serve-an-official-edition), then inspect `coverage` at `GET /v1/datasets/au.ato.effective-life` and use `asOf=YYYY-MM-DD`. |
+| A value for a building asset in 2002 | Read [how the lift entries changed](docs/datasets/historical-sources.md#what-happened-to-lifts). The current catalogue returns **HTTP 422** for an uncovered date. It never substitutes today's value. |
+| The same answer after a correction | Save the response's `releaseId` and record ID. [Pin the release](docs/hosting/host.md#choosing-releases-and-pages) on the next request. |
+
+The [Register inventory](docs/datasets/register-history.json) found 31 version windows across three principal series. 24 listed both EPUB and PDF files. Seven windows in 2002–04 lacked a compilation ID. We traced nine separate amendments for those windows and checked the following January 2005 amendment. The [historical source guide](docs/datasets/historical-sources.md) explains what can be verified today and where archived ATO PDFs still help.
+
+To refresh the inventory after building, run this metadata-only command. It cannot activate a release.
+
+```sh
+dotnet run --project src/Tools/Building8.ReferenceData.Cli -c Release --no-build -- discover --history
+```
+
+## Explore the interfaces
 
 ### REST and MCP
 
@@ -90,6 +116,7 @@ The [Federal Register of Legislation](https://www.legislation.gov.au/) supplies 
 
 ## Development
 
+- [Five-minute review](docs/development/review.md) with expected results and failure cases
 - [Architecture and versioning](docs/architecture/design.md) and [design decisions](docs/decisions/)
 - [OpenDepreciation data dictionary and live audit](docs/datasets/open-depreciation.md)
 - [Add a dataset](docs/development/adding-a-dataset.md) and [contribute](CONTRIBUTING.md)

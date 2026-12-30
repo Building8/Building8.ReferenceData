@@ -24,6 +24,7 @@ if (args.Length == 0 || args[0] is "help" or "--help")
 
         Operators
           discover                              Review publisher metadata
+          discover --history                    Inventory historical versions and document availability only
           import --source ID [--file PATH --downloaded YYYY-MM-DD] [--supersedes HASH --reason TEXT]
           import --dataset ID --descriptor PATH --file PATH --downloaded YYYY-MM-DD --notice PATH
           validate | promote --release HASH     Check a staged release or approve it
@@ -54,7 +55,7 @@ try
     {
         if (!args[i].StartsWith("--")) throw new ArgumentException("Expected --option.");
         var name = args[i][2..];
-        var value = name is "sample" or "full" ? "true" :
+        var value = name is "sample" or "full" or "history" ? "true" :
             i + 1 < args.Length && !args[i+1].StartsWith("--") ? args[++i] : throw new ArgumentException($"Value required for --{name}.");
         if (name == "filter")
         {
@@ -77,6 +78,7 @@ try
     var allowed = command switch
     {
         "demo" => "fixtures",
+        "discover" => "history",
         "import" => "dataset source file downloaded from supersedes reason mappings descriptor notice",
         "promote" or "validate" or "reverify" => "release",
         "rollback" => "revision",
@@ -101,6 +103,7 @@ try
     object result = command switch
     {
         "demo" => Demo(),
+        "discover" when Get("history") != null => await FederalRegister.InspectHistoryAsync(token),
         "discover" => await FederalRegister.DiscoverAsync(token),
         "import" => await Import(),
         "validate" => store.Validate(Need("release")),

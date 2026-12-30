@@ -4,6 +4,13 @@ You can go from a fresh copy of this repository to a working API and a spreadshe
 
 ## 1. Open the right folder
 
+If you already have a copy, skip the download. Otherwise, sign in to [the repository](https://github.com/Building8/Building8.ReferenceData) with an account that has access. Choose **Code → Download ZIP** and extract it, or use Git in the folder where you keep your projects.
+
+```sh
+git clone https://github.com/Building8/Building8.ReferenceData.git
+cd Building8.ReferenceData
+```
+
 Open the folder containing `Building8.ReferenceData.slnx`. On Windows, right-click an empty area in that folder and select **Open in Terminal**. On macOS or Linux, open a terminal and use `cd` to enter that folder. Run `ls`. Look for `demo.ps1`, `demo.sh` and the solution file together. Use this folder for every terminal below.
 
 Choose one setup.
@@ -104,6 +111,8 @@ dotnet $cli search --sample --q Fixed --release SIM-2
 Open the printed `catalogue.sqlite` path read-only and try the [SQLite queries](sqlite.md). Look in `artifacts/demo/releases/<releaseId>/` for exports and checksums. To serve this existing store again use `dotnet $hostDll --sample --root artifacts/demo` and press **Ctrl+C** when finished. [AGENTS.md](../../AGENTS.md) also gives the package and clean-checkout tests.
 
 ## 6. Import and serve an official edition
+
+Check the [historical coverage guide](../datasets/historical-sources.md) first if you need a date before July 2021. `dotnet $cli discover --history` inventories the Register, including missing compilations. It leaves the local store untouched.
 
 This optional part contacts the Federal Register of Legislation and writes to a separate **local** store. The reviewed inputs are HTML editions. No official catalogue ships in the checkout. Use the same PowerShell session as step 5 or repeat the two DLL assignments. Omit `--sample` throughout.
 

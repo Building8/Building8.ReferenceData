@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="344" viewBox="0 0 1120 344" role="img" aria-labelledby="title desc">
+  <title id="title">Trace the Fixed sample from a schedule to a query result</title>
+  <desc id="desc">The Fixed row at table 1, row 5 of synthetic SIM-2 passes review. SQLite, REST and MCP return the same 40 over 3 years with a link to the original row.</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#2d4157"/>
+    </pattern>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0L7 3.5 0 7" fill="#74e5c1"/>
+    </marker>
+    <style>
+      text {font-family: "Segoe UI", Arial, sans-serif; fill: #eff6fd; font-size: 18px}
+      .k {font-weight: 700; font-size: 15px; letter-spacing: 2px; fill: #7ce3c6}
+      .m {font-family: Consolas, "Liberation Mono", monospace; font-size: 17px; fill: #b4cae1}
+      .b {font-size: 23px; font-weight: 650}
+      .path {stroke: #74e5c1; fill: none; stroke-width: 2; marker-end: url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1120" height="344" rx="18" fill="#0d1b2d"/>
+  <rect width="1120" height="344" rx="18" fill="url(#dots)"/>
+  <g fill="#14283e" stroke="#3c546f" stroke-width="1.4">
+    <rect x="34" y="58" width="306" height="189" rx="12"/>
+    <rect x="407" y="58" width="306" height="189" rx="12"/>
+    <rect x="780" y="58" width="306" height="189" rx="12"/>
+  </g>
+  <g class="k">
+    <text class="k" x="35" y="36">01  /  SOURCE ROW</text>
+    <text class="k" x="408" y="36">02  /  APPROVED RELEASE</text>
+    <text class="k" x="781" y="36">03  /  QUERY RESULT</text>
+  </g>
+  <path d="M340 152H394" class="path"/>
+  <path d="M713 152H767" class="path"/>
+  <text class="b" x="54" y="97">Finishing benches</text>
+  <text class="m" x="55" y="127">SIM-2  /  Table A</text>
+  <path d="M55 146H319 M55 212H319" stroke="#48637f"/>
+  <rect x="53" y="157" width="267" height="44" rx="5" fill="#234c55"/>
+  <text x="68" y="185" class="m" style="fill:#83e9c8">05</text>
+  <text x="115" y="186" style="font-weight:600">Fixed</text>
+  <text x="305" y="186" text-anchor="end" style="font-size:21px;font-weight:700;fill:#98f4da">13⅓  *#</text>
+  <g stroke="#7ce3c6" stroke-width="2" fill="none">
+    <path d="M432 94l6 6 11-14 M432 141l6 6 11-14 M432 188l6 6 11-14"/>
+  </g>
+  <text x="465" y="100">Check every row</text>
+  <text x="465" y="147">Keep exact fractions</text>
+  <text x="465" y="194">Pin the release ID</text>
+  <text x="465" y="222" class="m">8917c9743ff9…</text>
+  <text class="m" x="802" y="99">lifeYears</text>
+  <text x="801" y="153" style="font-weight:700;font-size:48px;fill:#94f3d6">40 / 3</text>
+  <text x="958" y="152" style="font-size:21px">years</text>
+  <path d="M802 177H1064" stroke="#48637f"/>
+  <text x="802" y="215">SQLite  ·  REST  ·  MCP</text>
+  <path d="M933 247V280 Q933 297 916 297H756" fill="none" stroke="#74e5c1" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M364 297H204 Q187 297 187 280V255" stroke-dasharray="5 5" class="path"/>
+  <text x="560" y="303" text-anchor="middle" class="m" style="fill:#95e8d0">Evidence  /  SIM-2 · table 1 · row 5</text>
+</svg>
