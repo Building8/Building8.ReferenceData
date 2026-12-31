@@ -8,6 +8,10 @@ updates:
       default-days: 7
     schedule:
       interval: weekly
+    # Recheck binary terms for the schema validator and its helpers before a major upgrade.
+    ignore:
+      - dependency-name: "JsonSchema.Net"
+        update-types: ["version-update:semver-major"]
     groups:
       nuget-compatible:
         update-types: [minor, patch]
@@ -28,6 +32,13 @@ updates:
       default-days: 7
     schedule:
       interval: weekly
+    # Upgrade the SDK, target framework and runtime together during a .NET migration.
+    # Docker dependency names exclude the registry host.
+    ignore:
+      - dependency-name: "dotnet/sdk"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "dotnet/aspnet"
+        update-types: ["version-update:semver-major"]
     groups:
       dotnet-images:
-        patterns: ["mcr.microsoft.com/dotnet/*"]
+        patterns: ["dotnet/sdk", "dotnet/aspnet"]
